@@ -1,9 +1,12 @@
 package com.chrisfull03.ancientwarfare3.core.init;
 
 import com.chrisfull03.ancientwarfare3.core.AncientWarfareCore;
+import com.chrisfull03.ancientwarfare3.core.item.ItemHammer;
+import com.chrisfull03.ancientwarfare3.core.item.ItemQuill;
 import com.chrisfull03.ancientwarfare3.core.item.ItemResearchBook;
 import com.chrisfull03.ancientwarfare3.core.item.ItemResearchNotes;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Tiers;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -15,17 +18,17 @@ public final class AWCoreItems {
 
 	public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
 
-	public static final DeferredItem<Item> WOODEN_HAMMER = ITEMS.registerSimpleItem("wooden_hammer");
-	public static final DeferredItem<Item> STONE_HAMMER = ITEMS.registerSimpleItem("stone_hammer");
-	public static final DeferredItem<Item> IRON_HAMMER = ITEMS.registerSimpleItem("iron_hammer");
-	public static final DeferredItem<Item> GOLD_HAMMER = ITEMS.registerSimpleItem("gold_hammer");
-	public static final DeferredItem<Item> DIAMOND_HAMMER = ITEMS.registerSimpleItem("diamond_hammer");
+	public static final DeferredItem<ItemHammer> WOODEN_HAMMER = ITEMS.register("wooden_hammer", () -> new ItemHammer(Tiers.WOOD));
+	public static final DeferredItem<ItemHammer> STONE_HAMMER = ITEMS.register("stone_hammer", () -> new ItemHammer(Tiers.STONE));
+	public static final DeferredItem<ItemHammer> IRON_HAMMER = ITEMS.register("iron_hammer", () -> new ItemHammer(Tiers.IRON));
+	public static final DeferredItem<ItemHammer> GOLD_HAMMER = ITEMS.register("gold_hammer", () -> new ItemHammer(Tiers.GOLD));
+	public static final DeferredItem<ItemHammer> DIAMOND_HAMMER = ITEMS.register("diamond_hammer", () -> new ItemHammer(Tiers.DIAMOND));
 
-	public static final DeferredItem<Item> WOODEN_QUILL = ITEMS.registerSimpleItem("wooden_quill");
-	public static final DeferredItem<Item> STONE_QUILL = ITEMS.registerSimpleItem("stone_quill");
-	public static final DeferredItem<Item> IRON_QUILL = ITEMS.registerSimpleItem("iron_quill");
-	public static final DeferredItem<Item> GOLD_QUILL = ITEMS.registerSimpleItem("gold_quill");
-	public static final DeferredItem<Item> DIAMOND_QUILL = ITEMS.registerSimpleItem("diamond_quill");
+	public static final DeferredItem<ItemQuill> WOODEN_QUILL = ITEMS.register("wooden_quill", () -> new ItemQuill(Tiers.WOOD));
+	public static final DeferredItem<ItemQuill> STONE_QUILL = ITEMS.register("stone_quill", () -> new ItemQuill(Tiers.STONE));
+	public static final DeferredItem<ItemQuill> IRON_QUILL = ITEMS.register("iron_quill", () -> new ItemQuill(Tiers.IRON));
+	public static final DeferredItem<ItemQuill> GOLD_QUILL = ITEMS.register("gold_quill", () -> new ItemQuill(Tiers.GOLD));
+	public static final DeferredItem<ItemQuill> DIAMOND_QUILL = ITEMS.register("diamond_quill", () -> new ItemQuill(Tiers.DIAMOND));
 
 	public static final DeferredItem<Item> MANUAL = ITEMS.registerSimpleItem("manual");
 	public static final DeferredItem<ItemResearchBook> RESEARCH_BOOK = ITEMS.register("research_book", ItemResearchBook::new);

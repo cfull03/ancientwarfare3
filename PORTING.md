@@ -33,11 +33,16 @@ vanilla datapack crafting recipes for Core unlock items (`data/ancientwarfare/re
 stations, research book, manual, gears/bearings/shafts). `steel_ingot` stays research-only
 (`research_recipes/core/steel_ingot.json`, research `refining`),
 research notes (`ItemResearchNotes` + `AWCoreDataComponents.RESEARCH_NAME`, creative-tab
-variants, `addResearchFromNotes` / `addProgressFromNotes`).
+variants, `addResearchFromNotes` / `addProgressFromNotes`),
+hammer/quill item behaviors (`ItemHammer` / `ItemQuill` as tiered tools; minimal `IWorkSite`
+on research station; quill right-click injects `ENERGY_PER_WORK_UNIT` into station energy;
+hammer work/rotate modes via `HAMMER_WORK_MODE` data component, Shift-toggle until
+InputHandler/alt-keybinds exist).
 
-**Next for Core:** item behaviors (hammer/quill/backpack/manual), loot tables
+**Next for Core:** item behaviors (backpack/manual), loot tables
 (convert research_note `set_nbt` → data component / `set_custom_data`).
 GuiElement framework largely ported. Datapack conversion of research_recipes deferred.
+Full Automation `IWorkSite` (upgrades, worker energy, torque) waits for Automation module.
 
 ## Common API migrations
 

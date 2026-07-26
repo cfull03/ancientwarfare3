@@ -23,5 +23,13 @@ public final class AWCoreDataComponents {
 					"research_name",
 					builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
+	/**
+	 * Hammer work/rotate mode (AW2 NBT key {@code workMode}). {@code true} = work at worksite.
+	 */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> HAMMER_WORK_MODE =
+			DATA_COMPONENTS.registerComponentType(
+					"hammer_work_mode",
+					builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
 	private AWCoreDataComponents() {}
 }

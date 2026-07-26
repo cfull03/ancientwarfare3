@@ -3,6 +3,7 @@ package com.chrisfull03.ancientwarfare3.core.tile;
 import com.chrisfull03.ancientwarfare3.core.config.AWCoreConfig;
 import com.chrisfull03.ancientwarfare3.core.container.ContainerResearchStation;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreBlockEntities;
+import com.chrisfull03.ancientwarfare3.core.interfaces.IWorkSite;
 import com.chrisfull03.ancientwarfare3.core.item.ItemResearchBook;
 import com.chrisfull03.ancientwarfare3.core.registry.ResearchRegistry;
 import com.chrisfull03.ancientwarfare3.core.research.ResearchGoal;
@@ -28,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-public class TileResearchStation extends TileOwned implements MenuProvider {
+public class TileResearchStation extends TileOwned implements MenuProvider, IWorkSite {
 	public final ItemStackHandler bookInventory = new ItemStackHandler(1) {
 		@Override
 		protected void onContentsChanged(int slot) {
@@ -108,6 +109,33 @@ public class TileResearchStation extends TileOwned implements MenuProvider {
 			setChanged();
 		}
 		return energy;
+	}
+
+	public double getMaxEnergyStored() {
+		return maxEnergyStored;
+	}
+
+	public double getStoredEnergy() {
+		return storedEnergy;
+	}
+
+	@Override
+	public boolean hasWork() {
+		return storedEnergy < maxEnergyStored;
+	}
+
+	@Override
+	public void addEnergyFromPlayer(Player player) {
+		storedEnergy += AWCoreConfig.ENERGY_PER_WORK_UNIT.get();
+		if (storedEnergy > maxEnergyStored) {
+			storedEnergy = maxEnergyStored;
+		}
+		setChanged();
+	}
+
+	@Override
+	public WorkType getWorkType() {
+		return WorkType.RESEARCH;
 	}
 
 	private void workTick(String name, String goal, int tickCount) {
