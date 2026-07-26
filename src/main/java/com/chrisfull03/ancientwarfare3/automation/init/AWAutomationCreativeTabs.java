@@ -1,7 +1,8 @@
 package com.chrisfull03.ancientwarfare3.automation.init;
 
 import com.chrisfull03.ancientwarfare3.automation.AncientWarfareAutomation;
-import com.chrisfull03.ancientwarfare3.core.init.AWCoreItems;
+import com.chrisfull03.ancientwarfare3.automation.block.TorqueTier;
+import com.chrisfull03.ancientwarfare3.automation.item.ItemBlockTorqueTile;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -11,7 +12,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * Automation creative tab (AW2 {@code AWAutomationTab} / {@code tabs.automation}).
- * Display list stays empty until blocks/items are registered.
  */
 public final class AWAutomationCreativeTabs {
 	public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
@@ -21,9 +21,12 @@ public final class AWAutomationCreativeTabs {
 			CREATIVE_MODE_TABS.register("automation", () -> CreativeModeTab.builder()
 					.title(Component.translatable("itemGroup.tabs.automation"))
 					.withTabsBefore(CreativeModeTabs.COMBAT)
-					.icon(() -> AWCoreItems.IRON_HAMMER.get().getDefaultInstance())
+					.icon(() -> ItemBlockTorqueTile.shaftStack(AWAutomationBlocks.TORQUE_SHAFT.get(), TorqueTier.LIGHT))
 					.displayItems((parameters, output) -> {
-						// Populated as Automation blocks/items are ported.
+						output.accept(ItemBlockTorqueTile.shaftStack(AWAutomationBlocks.TORQUE_SHAFT.get(), TorqueTier.LIGHT));
+						output.accept(ItemBlockTorqueTile.shaftStack(AWAutomationBlocks.TORQUE_SHAFT.get(), TorqueTier.MEDIUM));
+						output.accept(ItemBlockTorqueTile.shaftStack(AWAutomationBlocks.TORQUE_SHAFT.get(), TorqueTier.HEAVY));
+						output.accept(AWAutomationBlocks.HAND_CRANKED_GENERATOR_ITEM.get());
 					})
 					.build());
 

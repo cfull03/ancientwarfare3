@@ -28,17 +28,27 @@ The pasted AW2 code targets **Forge 1.12.2**. It cannot compile on **NeoForge 1.
 
 ## Automation status (current)
 
-**Stage A1 — foundation: started.** Module loads alongside Core with empty DeferredRegisters
-and config stub. Next = **torque** (conduits, shafts, distributors, generators, flywheels).
+**Stage A2 — torque foundation: in progress.** Minimal torque network is registered and
+transfers energy in-game. Next = remaining generators / conduits / flywheels, then worksites.
 
-**Done (A1):** `@Mod("ancientwarfareautomation")` entry depending on Core (`neoforge.mods.toml`
-+ `build.gradle` multi-mod binding already present), DeferredRegisters for Blocks / Items /
-BlockEntities / Menus / CreativeModeTab, `AWAutomationConfig` (NeoForge port skeleton of
-`AWAutomationStatics`). No blocks/tiles registered yet — prefer compile-clean skeleton over
-half-ported machines. Assets remain under `assets/ancientwarfare/.../automation/` (AW2 layout).
+**Done (A1):** `@Mod("ancientwarfareautomation")` entry depending on Core, DeferredRegisters,
+`AWAutomationConfig` (NeoForge port of `AWAutomationStatics`).
 
-**Still to port:** torque network + tiles, worksites, warehouse, mailbox, chunk loaders,
-farm registries, menus/GUIs, renderers.
+**Done (A2 — minimal network):**
+- Core API: `ITorque` (`ITorqueTile`, `TorqueCell`, `SidedTorqueCell`), minimal
+  `BlockRotationHandler` (placement facing)
+- Automation: `TorqueTier`, `BlockTorqueBase`, `BlockTorqueTransportShaft` (`torque_shaft` +
+  light/medium/heavy tier), `BlockHandCrankedGenerator`, `ItemBlockTorqueTile`,
+  `TileTorqueBase` / `TileTorqueSingleCell` / `TileTorqueShaft` (+ L/M/H) /
+  `TileHandCrankedGenerator` (IWorkSite CRAFTING — hammer injects energy)
+- BlockEntities keep AW2 ids (`torque_shaft_*_tile`, `hand_cranked_generator_tile`)
+- Creative tab lists three shaft tiers + hand crank; simple cube models wire existing
+  `ancientwarfare:model/automation/*` textures (OBJ/CCL renderers deferred)
+- Empty-hand click shows Stored|In|Out|Loss; server tick transfers generator → shaft
+
+**Still to port:** torque conduits/junctions/distributors, other generators (stirling,
+waterwheel, windmill), flywheels, RF bridge, animated OBJ renderers, worksites, warehouse,
+mailbox, chunk loaders, farm registries, menus/GUIs.
 
 ## Core (completed reference)
 

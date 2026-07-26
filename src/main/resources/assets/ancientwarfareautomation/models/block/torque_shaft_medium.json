@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "ancientwarfare:model/automation/torque_shaft_medium"
+  }
+}

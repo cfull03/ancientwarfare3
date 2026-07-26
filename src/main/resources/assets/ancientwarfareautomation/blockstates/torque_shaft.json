@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "tier=light": {
+      "model": "ancientwarfareautomation:block/torque_shaft_light"
+    },
+    "tier=medium": {
+      "model": "ancientwarfareautomation:block/torque_shaft_medium"
+    },
+    "tier=heavy": {
+      "model": "ancientwarfareautomation:block/torque_shaft_heavy"
+    }
+  }
+}

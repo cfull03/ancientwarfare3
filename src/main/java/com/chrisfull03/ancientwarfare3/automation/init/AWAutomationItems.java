@@ -4,7 +4,7 @@ import com.chrisfull03.ancientwarfare3.automation.AncientWarfareAutomation;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Automation item registry (worksite upgrades, block items). Empty skeleton — fill in Stage A2+.
+ * Automation item registry. Block items are registered from {@link AWAutomationBlocks}.
  */
 public final class AWAutomationItems {
 	public static final DeferredRegister.Items ITEMS =

@@ -15,7 +15,7 @@ import org.slf4j.Logger;
 
 /**
  * Ancient Warfare Automation — NeoForge 1.21.1 entrypoint.
- * Depends on Core ({@code ancientwarfare}). Registry skeleton only; torque/tiles next.
+ * Depends on Core ({@code ancientwarfare}). Stage A2: torque shaft + hand-cranked generator.
  */
 @Mod(AncientWarfareAutomation.MOD_ID)
 public class AncientWarfareAutomation {
@@ -32,6 +32,6 @@ public class AncientWarfareAutomation {
 		AWAutomationMenus.MENUS.register(modEventBus);
 		AWAutomationCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
 
-		LOG.info("Ancient Warfare Automation initializing (NeoForge 1.21.1 port — foundation)");
+		LOG.info("Ancient Warfare Automation initializing (NeoForge 1.21.1 port — torque foundation)");
 	}
 }

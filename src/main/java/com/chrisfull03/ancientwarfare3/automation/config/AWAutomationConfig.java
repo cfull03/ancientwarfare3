@@ -7,6 +7,12 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * Skeleton values for torque / mailbox / worksite tuning; expand as tiles are ported.
  */
 public final class AWAutomationConfig {
+	/** AW2 {@code rpmToRpt} / {@code low_rpt} — client shaft animation. */
+	public static final float RPM_TO_RPT = (float) (360.d / 60.d / 20.d);
+	public static final float LOW_QUALITY_RPM = 100f;
+	public static final float LOW_RPT = LOW_QUALITY_RPM * RPM_TO_RPT;
+	public static final float TO_RADIANS = (float) (Math.PI / 180.d);
+
 	public static final ModConfigSpec SPEC;
 
 	public static final ModConfigSpec.DoubleValue TORQUE_TO_RF;

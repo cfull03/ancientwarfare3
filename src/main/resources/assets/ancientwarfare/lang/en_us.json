@@ -1868,6 +1868,8 @@
   "item.ancientwarfare.info_tool": "Info Tool",
   "block.ancientwarfare.engineering_station": "Engineering Bench",
   "block.ancientwarfare.research_station": "Research Bench",
+  "block.ancientwarfareautomation.torque_shaft": "Torque Shaft",
+  "block.ancientwarfareautomation.hand_cranked_generator": "Hand Cranked Torque Generator",
   "item.ancientwarfare.wooden_gear": "Wooden Gear Set",
   "item.ancientwarfare.iron_gear": "Iron Gear Set",
   "item.ancientwarfare.steel_gear": "Steel Gear Set",
