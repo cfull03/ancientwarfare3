@@ -1,0 +1,50 @@
+package com.chrisfull03.ancientwarfare3.npc.ai;
+
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumHand;
+import com.chrisfull03.ancientwarfare3.core.config.AWCoreStatics;
+import com.chrisfull03.ancientwarfare3.npc.config.AWNPCStatics;
+import com.chrisfull03.ancientwarfare3.npc.entity.NpcBase;
+import com.chrisfull03.ancientwarfare3.npc.item.IExtendedReachWeapon;
+
+public class NpcAIAttackMeleeLongRange extends NpcAIAttack<NpcBase> {
+	private float attackReach = 2.5F + AWCoreStatics.meleeReachModifier;
+
+	public NpcAIAttackMeleeLongRange(NpcBase npc) {
+		super(npc);
+		setMutexBits(ATTACK + MOVE);
+	}
+
+	public void setAttackReachFromWeapon(ItemStack weapon) {
+		float reach = 2.5F + AWCoreStatics.meleeReachModifier;
+		if (weapon.getItem() instanceof IExtendedReachWeapon) {
+			reach = ((IExtendedReachWeapon) weapon.getItem()).getReach() - 1F + AWCoreStatics.meleeReachModifier;
+		}
+		attackReach = reach;
+	}
+
+	@Override
+	protected boolean shouldCloseOnTarget(double distanceToEntity) {
+		double attackDistance = (npc.width / 2D) + (getTarget().width / 2D) + attackReach;
+		return (distanceToEntity > (attackDistance * attackDistance)) || !npc.getEntitySenses().canSee(getTarget());
+	}
+
+	@Override
+	protected void doAttack(double distanceToEntity) {
+		npc.removeAITask(TASK_MOVE);
+		if (getAttackDelay() <= 0) {
+			npc.swingArm(EnumHand.MAIN_HAND);
+			npc.attackEntityAsMob(getTarget());
+			setAttackDelay(getCoolDown());
+			npc.addExperience(AWNPCStatics.npcXpFromAttack);
+		}
+	}
+
+	@Override
+	protected int getCoolDown() {
+		int entityAttackCooldown = (int) (1.0D / npc.getEntityAttribute(SharedMonsterAttributes.ATTACK_SPEED).getAttributeValue() * 20.0D);
+
+		return entityAttackCooldown > 0 ? entityAttackCooldown : 20;
+	}
+}

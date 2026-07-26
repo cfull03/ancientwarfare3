@@ -1,0 +1,63 @@
+# AW2 → AW3 Porting Guide
+
+## Why sources live under `legacy/`
+
+The pasted AW2 code targets **Forge 1.12.2**. It cannot compile on **NeoForge 1.21.1**
+(mappings, registries, networking, rendering, world, NBT, GUIs, and side proxies all changed).
+
+`legacy/` is the behavioral source of truth. New code under `src/main/java` is the NeoForge port.
+
+## Non-negotiables (parity)
+
+1. Keep original **mod ids**: `ancientwarfare`, `ancientwarfareautomation`, `ancientwarfarenpc`, `ancientwarfarestructure`, `ancientwarfarevehicle`
+2. Keep original **registry names** when possible (items/blocks/entities)
+3. Keep **assets** under the same namespaces (textures, skin packs, sounds, models)
+4. Port behavior from `legacy/`, do not invent new mechanics unless required by 1.21 APIs
+
+## Suggested port order
+
+1. **Core** — items, research data, network channel, containers/menus, config
+2. **Automation** — torque tiles, warehouses (hardest tile logic)
+3. **NPC** — entities, AI, factions, orders
+4. **Structure** — templates, gates, world gen
+5. **Vehicle** — entities, missiles, input, rendering
+
+## Common API migrations
+
+| Forge 1.12.2 | NeoForge 1.21.1 |
+|---|---|
+| `net.minecraftforge.*` | `net.neoforged.*` |
+| `@Mod` + `FMLPreInitializationEvent` | `@Mod` constructor + `IEventBus` |
+| `RegistryEvent.Register` / `IForgeRegistry` | `DeferredRegister` / `RegisterEvent` |
+| `CreativeTabs` | `CreativeModeTab` + `DeferredRegister` |
+| `World` / `WorldServer` | `Level` / `ServerLevel` |
+| `EntityPlayer` | `Player` / `ServerPlayer` |
+| `IBlockState` | `BlockState` |
+| `NBTTagCompound` | `CompoundTag` |
+| `TileEntity` | `BlockEntity` |
+| `Container` / `GuiContainer` | `AbstractContainerMenu` / `AbstractContainerScreen` |
+| `SimpleNetworkWrapper` packets | NeoForge `Payload` / `PayloadRegistrar` |
+| `@SidedProxy` | `DistExecutor` / separate `@Mod(dist=CLIENT)` |
+| OreDictionary | item tags (`data/.../tags/item`) |
+| `.lang` files | `en_us.json` (already converted) |
+| CodeChickenLib bakeries | vanilla/NeoForge model loaders or custom Bakery port |
+
+## Optional AW2 dependencies (deferred)
+
+Do **not** block the core port on these; gate behind optional compat later:
+
+- CodeChickenLib (used heavily for OBJ/baked models)
+- RedstoneFlux
+- FTBLib
+- JEI
+- AgriCraft / InfinityLib
+- Electroblob's Wizardry
+
+## How to port a class
+
+1. Find the class in `legacy/src/main/java/...`
+2. Recreate it under the same package in `src/main/java/...`
+3. Replace 1.12 APIs using the table above
+4. Register through DeferredRegisters attached in the module `@Mod` constructor
+5. Verify asset paths still resolve (`ancientwarfare:...`)
+6. Compile with `./gradlew compileJava`, then smoke-test in `runClient`

@@ -1,25 +1,44 @@
+# Ancient Warfare 3
 
-Installation information
-=======
+NeoForge **1.21.1** port of [Ancient Warfare 2](https://github.com/) (Forge 1.12.2).
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+Goal: keep gameplay and skins/assets the same as AW2, on NeoForge 1.21.1.
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+## Project layout
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+| Path | Purpose |
+|------|---------|
+| `src/main/java/...` | NeoForge 1.21.1 code (actively ported) |
+| `src/main/resources/assets/` | Original AW2 assets (textures, models, sounds, skins) |
+| `legacy/src/main/java/...` | Unmodified AW2 logic (Forge 1.12.2) used as the port reference — **not compiled** |
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+## Modules (same mod ids as AW2)
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+- `ancientwarfare` — Core
+- `ancientwarfareautomation` — Automation
+- `ancientwarfarenpc` — NPCs
+- `ancientwarfarestructure` — Structures
+- `ancientwarfarevehicle` — Vehicles
+
+## Status
+
+**Phase 0 complete:** assets copied, packages prepared, NeoForge multi-mod jar boots, core items registered.
+
+**In progress:** systematic port of systems from `legacy/` into NeoForge APIs (registries, networking, GUIs, entities, world gen, etc.).
+
+## Dev setup
+
+```bash
+./gradlew genIntellijRuns   # or use IDE NeoForge import
+./gradlew runClient
+```
+
+Minecraft 1.21.1 / NeoForge versions are set in `gradle.properties`.
+
+## Port notes
+
+AW2 used Forge 1.12 APIs (`IBlockState`, `NBTTagCompound`, `World`, `@SidedProxy`, CodeChickenLib bakeries, OreDictionary, etc.). Those cannot compile against NeoForge 1.21.1. Porting is done module-by-module from `legacy/` while keeping:
+
+- Original **mod ids** (asset namespaces)
+- Original **registry names** where possible
+- Original **textures / skin packs / models**
