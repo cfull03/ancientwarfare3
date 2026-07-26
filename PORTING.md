@@ -25,7 +25,9 @@ The pasted AW2 code targets **Forge 1.12.2**. It cannot compile on **NeoForge 1.
 ## Core status (current)
 
 **Done:** config, owner/teams, items (+ component split), engineering/research stations + BEs,
-research JSON loader + saved data + login sync, MenuTypes for research station/book/engineering,
+research JSON loader + saved data + login sync (`PacketResearchInit`) plus incremental
+`PacketResearchUpdate` / `PacketResearchStart` (AW2 parity: add/queue/start/finish;
+full init still on login and clear/remove/fill), MenuTypes for research station/book/engineering,
 research GUIs, engineering station menu (vanilla crafting via extraSlots template matrix),
 station tick/queue logic, `/awresearch` command, PacketGui sync,
 research crafting recipes (AW2 JSON loader + research-gated matching at engineering station),
@@ -37,9 +39,12 @@ variants, `addResearchFromNotes` / `addProgressFromNotes`),
 hammer/quill item behaviors (`ItemHammer` / `ItemQuill` as tiered tools; minimal `IWorkSite`
 on research station; quill right-click injects `ENERGY_PER_WORK_UNIT` into station energy;
 hammer work/rotate modes via `HAMMER_WORK_MODE` data component, Shift-toggle until
-InputHandler/alt-keybinds exist).
+InputHandler/alt-keybinds exist),
+backpack (`ItemBackpack` + sizes 0–3 → 9/18/27/36 slots via `BACKPACK_SIZE`, inventory in
+`BACKPACK_ITEMS` / `ItemContainerContents`, `ItemHandlerBackpack` capability, MenuType +
+`GuiBackpack`; research recipe `data` meta applied on craft; creative tab lists all sizes).
 
-**Next for Core:** item behaviors (backpack/manual), loot tables
+**Next for Core:** item behaviors (manual), loot tables
 (convert research_note `set_nbt` → data component / `set_custom_data`).
 GuiElement framework largely ported. Datapack conversion of research_recipes deferred.
 Full Automation `IWorkSite` (upgrades, worker energy, torque) waits for Automation module.

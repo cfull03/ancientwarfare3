@@ -1,6 +1,8 @@
 package com.chrisfull03.ancientwarfare3.core.research;
 
 import com.chrisfull03.ancientwarfare3.core.network.PacketResearchInit;
+import com.chrisfull03.ancientwarfare3.core.network.PacketResearchStart;
+import com.chrisfull03.ancientwarfare3.core.network.PacketResearchUpdate;
 import com.chrisfull03.ancientwarfare3.core.registry.ResearchRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -62,7 +64,7 @@ public final class ResearchTracker {
 			clientData.addResearchTo(playerName, research);
 		} else {
 			getResearchData((ServerLevel) level).addResearchTo(playerName, research);
-			broadcastFull(level);
+			PacketDistributor.sendToAllPlayers(new PacketResearchUpdate(playerName, research, true, true));
 		}
 	}
 
@@ -164,6 +166,7 @@ public final class ResearchTracker {
 			clientData.addQueuedResearch(playerName, goal);
 		} else {
 			getResearchData((ServerLevel) level).addQueuedResearch(playerName, goal);
+			PacketDistributor.sendToAllPlayers(new PacketResearchUpdate(playerName, goal, true, false));
 		}
 	}
 
@@ -176,6 +179,7 @@ public final class ResearchTracker {
 			clientData.removeQueuedResearch(playerName, goal);
 		} else {
 			getResearchData((ServerLevel) level).removeQueuedResearch(playerName, goal);
+			PacketDistributor.sendToAllPlayers(new PacketResearchUpdate(playerName, goal, false, false));
 		}
 	}
 
@@ -184,6 +188,7 @@ public final class ResearchTracker {
 			clientData.startResearch(playerName, goal);
 		} else {
 			getResearchData((ServerLevel) level).startResearch(playerName, goal);
+			PacketDistributor.sendToAllPlayers(new PacketResearchStart(playerName, goal, true));
 		}
 	}
 
@@ -192,7 +197,7 @@ public final class ResearchTracker {
 			clientData.finishResearch(playerName, goal);
 		} else {
 			getResearchData((ServerLevel) level).finishResearch(playerName, goal);
-			broadcastFull(level);
+			PacketDistributor.sendToAllPlayers(new PacketResearchStart(playerName, goal, false));
 		}
 	}
 
