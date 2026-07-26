@@ -30,5 +30,20 @@ public final class AWNetwork {
 				PacketGui.STREAM_CODEC,
 				PacketGui::handle
 		);
+		registrar.playToClient(
+				PacketManualReload.TYPE,
+				PacketManualReload.STREAM_CODEC,
+				PacketManualReload::handleClient
+		);
+		registrar.playToServer(
+				PacketItemInteraction.TYPE,
+				PacketItemInteraction.STREAM_CODEC,
+				PacketItemInteraction::handle
+		);
+		registrar.playToServer(
+				PacketItemMouseScroll.TYPE,
+				PacketItemMouseScroll.STREAM_CODEC,
+				PacketItemMouseScroll::handle
+		);
 	}
 }

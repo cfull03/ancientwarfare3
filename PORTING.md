@@ -40,8 +40,10 @@ research notes (`ItemResearchNotes` + `AWCoreDataComponents.RESEARCH_NAME`, crea
 variants, `addResearchFromNotes` / `addProgressFromNotes`),
 hammer/quill item behaviors (`ItemHammer` / `ItemQuill` as tiered tools; minimal `IWorkSite`
 on research station; quill right-click injects `ENERGY_PER_WORK_UNIT` into station energy;
-hammer work/rotate modes via `HAMMER_WORK_MODE` data component, Shift-toggle until
-InputHandler/alt-keybinds exist),
+hammer work/rotate modes via `HAMMER_WORK_MODE` data component; mode toggle via
+`InputHandler` alt-item keybind 1 / `IItemKeyInterface` + `PacketItemInteraction`
+(default Z; Shift+use fallback); sneak+scroll wired via `IScrollableItem` +
+`PacketItemMouseScroll`),
 backpack (`ItemBackpack` + sizes 0–3 → 9/18/27/36 slots via `BACKPACK_SIZE`, inventory in
 `BACKPACK_ITEMS` / `ItemContainerContents`, `ItemHandlerBackpack` capability, MenuType +
 `GuiBackpack`; research recipe `data` meta applied on craft; creative tab lists all sizes),
@@ -50,11 +52,16 @@ Core loot tables (`data/ancientwarfare/loot_table/chests/research_note` + inject
 `INCLUDE_RESEARCH_IN_CHESTS` and use `RESEARCH_NAME` via `set_components`),
 manual (`ItemManual` + `ContainerManual` / `GuiManual`, `ManualContentRegistry` loads
 `registry/manual/**` JSON via `type: "manual_content"`, chapter TOC + paging UI, first-craft
-grant via `WorldData` + `PlayerEvent.ItemCraftedEvent`; `ImageButton` / `TextButton` /
-`TextureData` / JPG `TextureUtils` ported for manual chrome and illustrations),
+grant via `WorldData` + `PlayerEvent.ItemCraftedEvent`; engineering SUCCESS crafts also fire
+the craft event so the first AW craft from the station grants the manual;
+`PacketManualReload` + `RegistryLoader.reload("manual_content")` + `/awutils reloadmanual`;
+`ImageButton` / `TextButton` / `TextureData` / JPG `TextureUtils` ported for manual chrome
+and illustrations),
 info tool (`ItemInfoTool` + `INFO_TOOL_MODE`, INFO/JSON/LOOT_ENTRY dump modes for blocks and
 item stacks, MenuType + `GuiInfoTool` / `ContainerInfoTool`, Shift-cycle mode; JSON/loot
-clipboard on client).
+clipboard on client),
+`/awutils` (`reloadmanual`, `exportentities`, `exportbiomes`, `exportloottables`; block export /
+chunk-load helpers deferred).
 
 Core station/item assets cleaned for 1.21.1: `engineering_station` / `research_station`
 blockstates use vanilla `variants` + `facing` (from `BlockBaseCore` / `HorizontalDirectionalBlock`);
@@ -62,9 +69,9 @@ AW2 `forge_marker` copies under `blockstates/core/` converted; model paths point
 `block/core/*` with existing `textures/blocks/core/*`; Core item models use
 `minecraft:item/generated` / `handheld` parents.
 
-**Deferred (non-blocking for Core completeness):** `Text` GuiElement input widget (needed by
-some Automation GUIs), datapack conversion of research_recipes, `PacketManualReload`,
-Structure/NPC faction chest loot (still under legacy `assets/.../loot_tables/`).
+**Deferred (non-blocking for Core completeness):** datapack conversion of research_recipes,
+Structure/NPC faction chest loot (still under legacy `assets/.../loot_tables/`),
+`/awutils exportblocks` + `loadChunks`.
 Full Automation `IWorkSite` (upgrades, worker energy, torque) is Automation-module work.
 
 ## Common API migrations

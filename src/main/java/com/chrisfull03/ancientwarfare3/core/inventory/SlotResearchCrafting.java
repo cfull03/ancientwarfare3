@@ -59,6 +59,16 @@ public class SlotResearchCrafting extends Slot {
 		amountCrafted += amount;
 	}
 
+	/**
+	 * Engineering / warehouse SUCCESS take paths skip {@link #onTake} matrix drain but still need craft events.
+	 * Ensures {@link #amountCrafted} is set so {@link #checkTakeAchievements} fires.
+	 */
+	protected void ensureCraftedAmount(ItemStack stack) {
+		if (amountCrafted <= 0 && !stack.isEmpty()) {
+			amountCrafted = stack.getCount();
+		}
+	}
+
 	@Override
 	protected void checkTakeAchievements(ItemStack stack) {
 		if (amountCrafted > 0) {

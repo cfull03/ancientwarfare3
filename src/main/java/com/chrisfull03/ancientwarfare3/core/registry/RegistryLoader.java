@@ -13,12 +13,11 @@ import net.neoforged.neoforgespi.locating.IModFile;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.nio.file.FileSystem;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -35,9 +34,18 @@ public final class RegistryLoader {
 	}
 
 	public static void load() {
+		load(parser -> true);
+	}
+
+	/** Reloads only registry JSON files matching the given parser type name (e.g. {@code manual_content}). */
+	public static void reload(String type) {
+		load(parser -> parser.getName().equals(type));
+	}
+
+	public static void load(Predicate<IRegistryDataParser> include) {
 		Path overrideRoot = Path.of(AWCoreConfig.CONFIG_PATH, "registry");
 		if (Files.isDirectory(overrideRoot)) {
-			loadFromDirectory(overrideRoot);
+			loadFromPath(overrideRoot, include);
 		}
 
 		IModFileInfo modInfo = ModList.get().getModFileById(AncientWarfareCore.MOD_ID);
@@ -48,27 +56,23 @@ public final class RegistryLoader {
 		IModFile modFile = modInfo.getFile();
 		Path root = modFile.findResource("assets", AncientWarfareCore.MOD_ID, "registry");
 		if (Files.exists(root)) {
-			loadFromPath(root);
+			loadFromPath(root, include);
 		} else {
 			AncientWarfareCore.LOG.warn("Registry path missing in mod file: {}", root);
 		}
 	}
 
-	private static void loadFromDirectory(Path root) {
-		loadFromPath(root);
-	}
-
-	private static void loadFromPath(Path root) {
+	private static void loadFromPath(Path root, Predicate<IRegistryDataParser> include) {
 		try (Stream<Path> walk = Files.walk(root)) {
 			walk.filter(path -> path.toString().endsWith(".json"))
 					.filter(path -> !path.getFileName().toString().startsWith("_"))
-					.forEach(RegistryLoader::parseFile);
+					.forEach(path -> parseFile(path, include));
 		} catch (IOException e) {
 			AncientWarfareCore.LOG.error("Failed walking registry path {}", root, e);
 		}
 	}
 
-	private static void parseFile(Path path) {
+	private static void parseFile(Path path, Predicate<IRegistryDataParser> include) {
 		try (BufferedReader reader = Files.newBufferedReader(path)) {
 			JsonObject json = GSON.fromJson(reader, JsonObject.class);
 			if (json == null || !json.has("type")) {
@@ -85,7 +89,7 @@ public final class RegistryLoader {
 			}
 			String type = GsonHelper.getAsString(json, "type");
 			IRegistryDataParser parser = PARSERS.get(type);
-			if (parser == null) {
+			if (parser == null || !include.test(parser)) {
 				return;
 			}
 			parser.parse(json);

@@ -1,6 +1,7 @@
 package com.chrisfull03.ancientwarfare3.core;
 
 import com.chrisfull03.ancientwarfare3.core.command.CommandResearch;
+import com.chrisfull03.ancientwarfare3.core.command.CommandUtils;
 import com.chrisfull03.ancientwarfare3.core.config.AWCoreConfig;
 import com.chrisfull03.ancientwarfare3.core.crafting.AWCoreIngredientTypes;
 import com.chrisfull03.ancientwarfare3.core.crafting.AWCraftingManager;
@@ -81,5 +82,6 @@ public class AncientWarfareCore {
 
 	private void registerCommands(RegisterCommandsEvent event) {
 		CommandResearch.register(event.getDispatcher());
+		CommandUtils.register(event.getDispatcher());
 	}
 }

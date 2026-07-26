@@ -77,6 +77,10 @@ public class ContainerCraftingRecipeMemory {
 				OnTakeResult result = handleOnTake(player, stack);
 				if (result.getResult() != InteractionResult.SUCCESS) {
 					super.onTake(player, stack);
+				} else {
+					// SUCCESS overrides skip matrix drain in super.onTake; still fire ItemCraftedEvent / manual grant
+					ensureCraftedAmount(stack);
+					checkTakeAchievements(stack);
 				}
 				updateRecipes();
 				updateSelectedRecipe();

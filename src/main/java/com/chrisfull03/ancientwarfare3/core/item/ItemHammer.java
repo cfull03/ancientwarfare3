@@ -1,6 +1,8 @@
 package com.chrisfull03.ancientwarfare3.core.item;
 
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreDataComponents;
+import com.chrisfull03.ancientwarfare3.core.input.IItemKeyInterface;
+import com.chrisfull03.ancientwarfare3.core.input.InputHandler;
 import com.chrisfull03.ancientwarfare3.core.interfaces.IWorkSite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -24,14 +26,16 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 import java.util.List;
 
 /**
  * AW2 hammer port: tiered tool with work/rotate modes.
- * Mode toggle uses sneak+use until {@code InputHandler} / alt-item keybinds exist.
+ * Mode toggle: alt-item keybind 1 (default Z), with Shift+use as fallback.
  */
-public class ItemHammer extends TieredItem {
+public class ItemHammer extends TieredItem implements IItemKeyInterface {
 	public ItemHammer(Tier tier) {
 		super(tier, new Properties().attributes(SwordItem.createAttributes(tier, 4.0F, -3.1F)));
 	}
@@ -46,7 +50,11 @@ public class ItemHammer extends TieredItem {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-		tooltip.add(Component.translatable("guistrings.core.hammer.use_primary_item_key", "Shift"));
+		Component keyName = Component.literal("Z");
+		if (FMLEnvironment.dist == Dist.CLIENT) {
+			keyName = InputHandler.altItemUse1KeyMessage();
+		}
+		tooltip.add(Component.translatable("guistrings.core.hammer.use_primary_item_key", keyName));
 		if (isWorkMode(stack)) {
 			tooltip.add(Component.translatable("guistrings.core.hammer.work_mode"));
 		} else {
@@ -55,14 +63,24 @@ public class ItemHammer extends TieredItem {
 	}
 
 	@Override
+	public boolean onKeyActionClient(Player player, ItemStack stack, ItemAltFunction altFunction) {
+		return altFunction == ItemAltFunction.ALT_FUNCTION_1;
+	}
+
+	@Override
+	public void onKeyAction(Player player, ItemStack stack, ItemAltFunction altFunction) {
+		if (altFunction != ItemAltFunction.ALT_FUNCTION_1 || player.level().isClientSide) {
+			return;
+		}
+		toggleWorkMode(player.level(), player, stack);
+	}
+
+	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 		if (player.isShiftKeyDown()) {
 			if (!level.isClientSide) {
-				boolean next = !isWorkMode(stack);
-				setWorkMode(stack, next);
-				level.playSound(null, player.getX(), player.getY(), player.getZ(),
-						SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.3F, 0.6F);
+				toggleWorkMode(level, player, stack);
 			}
 			return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
 		}
@@ -85,12 +103,8 @@ public class ItemHammer extends TieredItem {
 			return InteractionResult.PASS;
 		}
 		if (player.isShiftKeyDown()) {
-			ItemStack stack = context.getItemInHand();
 			if (!context.getLevel().isClientSide) {
-				boolean next = !isWorkMode(stack);
-				setWorkMode(stack, next);
-				context.getLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
-						SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.3F, 0.6F);
+				toggleWorkMode(context.getLevel(), player, context.getItemInHand());
 			}
 			return InteractionResult.sidedSuccess(context.getLevel().isClientSide());
 		}
@@ -99,6 +113,13 @@ public class ItemHammer extends TieredItem {
 					new BlockHitResult(context.getClickLocation(), context.getClickedFace(), context.getClickedPos(), context.isInside()));
 		}
 		return InteractionResult.sidedSuccess(context.getLevel().isClientSide());
+	}
+
+	private static void toggleWorkMode(Level level, Player player, ItemStack stack) {
+		boolean next = !isWorkMode(stack);
+		setWorkMode(stack, next);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.3F, 0.6F);
 	}
 
 	private void applyHammerAt(Level level, Player player, ItemStack stack, BlockHitResult hit) {
