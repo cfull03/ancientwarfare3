@@ -1,10 +1,14 @@
 package com.chrisfull03.ancientwarfare3.core.crafting;
 
+import com.chrisfull03.ancientwarfare3.core.config.AWCoreConfig;
 import com.chrisfull03.ancientwarfare3.core.crafting.wrappers.NoRecipeWrapper;
 import com.chrisfull03.ancientwarfare3.core.crafting.wrappers.RegularCraftingWrapper;
+import com.chrisfull03.ancientwarfare3.core.crafting.wrappers.ResearchCraftingWrapper;
+import com.chrisfull03.ancientwarfare3.core.research.ResearchTracker;
 import com.chrisfull03.ancientwarfare3.core.util.InventoryTools;
 import com.chrisfull03.ancientwarfare3.core.util.TriFunction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -19,6 +23,8 @@ import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -34,6 +40,8 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public final class AWCraftingManager {
+	private static final Map<ResourceLocation, ResearchRecipeBase> RESEARCH_RECIPES = new LinkedHashMap<>();
+
 	private static final AbstractContainerMenu DUMMY_MENU = new AbstractContainerMenu(null, -1) {
 		@Override
 		public ItemStack quickMoveStack(Player player, int index) {
@@ -53,9 +61,44 @@ public final class AWCraftingManager {
 	private AWCraftingManager() {
 	}
 
+	static void addRecipe(ResearchRecipeBase recipe) {
+		RESEARCH_RECIPES.put(recipe.getRegistryName(), recipe);
+	}
+
+	public static void clearResearchRecipes() {
+		RESEARCH_RECIPES.clear();
+	}
+
+	public static Collection<ResearchRecipeBase> getRecipes() {
+		return Collections.unmodifiableCollection(RESEARCH_RECIPES.values());
+	}
+
+	@Nullable
+	public static ResearchRecipeBase getResearchRecipe(ResourceLocation id) {
+		return RESEARCH_RECIPES.get(id);
+	}
+
 	private static List<ICraftingRecipe> findMatchingResearchRecipes(CraftingContainer inventory, Level world, String playerName) {
-		// Research recipes are not ported yet
-		return new ArrayList<>();
+		List<ICraftingRecipe> ret = new ArrayList<>();
+		if (world == null) {
+			return ret;
+		}
+		for (ResearchRecipeBase recipe : RESEARCH_RECIPES.values()) {
+			if (recipe.matches(inventory, world) && canPlayerCraft(recipe, world, playerName)) {
+				ret.add(new ResearchCraftingWrapper(recipe));
+			}
+		}
+		return ret;
+	}
+
+	private static boolean canPlayerCraft(ResearchRecipeBase recipe, Level world, String playerName) {
+		if (!AWCoreConfig.USE_RESEARCH_SYSTEM.get()) {
+			return true;
+		}
+		if (playerName == null || playerName.isEmpty()) {
+			return true;
+		}
+		return ResearchTracker.INSTANCE.hasPlayerCompleted(world, playerName, recipe.getNeededResearch());
 	}
 
 	private static List<ICraftingRecipe> findMatchingRegularRecipes(CraftingContainer inventory, @Nullable Level world) {
@@ -88,7 +131,10 @@ public final class AWCraftingManager {
 				}
 				yield NoRecipeWrapper.INSTANCE;
 			}
-			case RESEARCH -> NoRecipeWrapper.INSTANCE; // stub until research recipes are ported
+			case RESEARCH -> {
+				ResearchRecipeBase resRecipe = RESEARCH_RECIPES.get(recipe.getResourceLocation());
+				yield resRecipe != null ? new ResearchCraftingWrapper(resRecipe) : NoRecipeWrapper.INSTANCE;
+			}
 			default -> NoRecipeWrapper.INSTANCE;
 		};
 	}

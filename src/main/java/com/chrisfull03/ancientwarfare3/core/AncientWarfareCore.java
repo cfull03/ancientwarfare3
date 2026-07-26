@@ -2,6 +2,9 @@ package com.chrisfull03.ancientwarfare3.core;
 
 import com.chrisfull03.ancientwarfare3.core.command.CommandResearch;
 import com.chrisfull03.ancientwarfare3.core.config.AWCoreConfig;
+import com.chrisfull03.ancientwarfare3.core.crafting.AWCoreIngredientTypes;
+import com.chrisfull03.ancientwarfare3.core.crafting.AWCraftingManager;
+import com.chrisfull03.ancientwarfare3.core.crafting.ResearchRecipeLoader;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreBlockEntities;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreBlocks;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreCreativeTabs;
@@ -38,6 +41,7 @@ public class AncientWarfareCore {
 		AWCoreBlockEntities.BLOCK_ENTITIES.register(modEventBus);
 		AWCoreMenus.MENUS.register(modEventBus);
 		AWCoreCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+		AWCoreIngredientTypes.INGREDIENT_TYPES.register(modEventBus);
 
 		modEventBus.addListener(this::commonSetup);
 		modEventBus.addListener(AWNetwork::register);
@@ -54,6 +58,9 @@ public class AncientWarfareCore {
 			ResearchRegistry.clear();
 			RegistryLoader.load();
 			LOG.info("Loaded {} research goals", ResearchRegistry.getAllResearchGoals().size());
+			AWCraftingManager.clearResearchRecipes();
+			ResearchRecipeLoader.load();
+			LOG.info("Loaded {} research crafting recipes", AWCraftingManager.getRecipes().size());
 		});
 	}
 
