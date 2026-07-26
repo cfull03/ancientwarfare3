@@ -1,41 +1,27 @@
 package com.chrisfull03.ancientwarfare3.core.research;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
-import java.util.Optional;
-
 /**
- * Lightweight research resource requirement (ports AW2 custom ingredient JSON).
+ * Research resource requirement with count (AW2 custom ingredient JSON).
  */
-public record ResearchResource(Optional<Item> item, Optional<TagKey<Item>> tag, int count) {
-	public static ResearchResource ofItem(ResourceLocation id, int count) {
-		Item item = BuiltInRegistries.ITEM.get(id);
-		return new ResearchResource(Optional.of(item), Optional.empty(), count);
-	}
-
-	public static ResearchResource ofTag(TagKey<Item> tag, int count) {
-		return new ResearchResource(Optional.empty(), Optional.of(tag), count);
-	}
-
-	public Ingredient asIngredient() {
-		if (item.isPresent()) {
-			return Ingredient.of(new ItemStack(item.get(), Math.max(1, count)));
-		}
-		return tag.map(Ingredient::of).orElse(Ingredient.EMPTY);
+public record ResearchResource(Ingredient ingredient, int count) {
+	public static ResearchResource of(Ingredient ingredient, int count) {
+		return new ResearchResource(ingredient == null ? Ingredient.EMPTY : ingredient, Math.max(1, count));
 	}
 
 	public boolean matches(ItemStack stack) {
-		if (stack.isEmpty()) {
-			return false;
+		return !stack.isEmpty() && !ingredient.isEmpty() && ingredient.test(stack);
+	}
+
+	public ItemStack displayStack() {
+		ItemStack[] stacks = ingredient.getItems();
+		if (stacks.length == 0) {
+			return ItemStack.EMPTY;
 		}
-		if (item.isPresent()) {
-			return stack.is(item.get());
-		}
-		return tag.map(stack::is).orElse(false);
+		ItemStack stack = stacks[0].copy();
+		stack.setCount(count);
+		return stack;
 	}
 }

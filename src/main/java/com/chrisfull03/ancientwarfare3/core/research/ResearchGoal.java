@@ -33,58 +33,40 @@ public class ResearchGoal {
 		if (!AWCoreConfig.ENABLE_RESEARCH_RESOURCE_USE.get()) {
 			return true;
 		}
-		List<ItemStack> toExtract = new ArrayList<>();
-		for (ResearchResource resource : researchResources) {
-			ItemStack match = findMatch(handler, resource);
-			if (match.isEmpty()) {
+		if (researchResources.isEmpty()) {
+			return true;
+		}
+		List<ResearchResource> required = new ArrayList<>(researchResources);
+		for (ResearchResource resource : required) {
+			if (countMatching(handler, resource) < resource.count()) {
 				return false;
 			}
-			toExtract.add(match);
 		}
-		for (ItemStack stack : toExtract) {
-			extractExact(handler, stack);
+		for (ResearchResource resource : required) {
+			extractMatching(handler, resource);
 		}
 		return true;
 	}
 
-	private static ItemStack findMatch(IItemHandler handler, ResearchResource resource) {
-		int needed = resource.count();
-		ItemStack found = ItemStack.EMPTY;
+	private static int countMatching(IItemHandler handler, ResearchResource resource) {
+		int total = 0;
 		for (int i = 0; i < handler.getSlots(); i++) {
 			ItemStack slot = handler.getStackInSlot(i);
-			if (slot.isEmpty() || !resource.matches(slot)) {
-				continue;
-			}
-			ItemStack extracted = handler.extractItem(i, needed, true);
-			if (extracted.getCount() >= needed) {
-				found = extracted.copy();
-				found.setCount(needed);
-				return found;
+			if (resource.matches(slot)) {
+				total += slot.getCount();
+				if (total >= resource.count()) {
+					return total;
+				}
 			}
 		}
-		// multi-slot accumulate
-		int remaining = needed;
-		for (int i = 0; i < handler.getSlots() && remaining > 0; i++) {
-			ItemStack slot = handler.getStackInSlot(i);
-			if (slot.isEmpty() || !resource.matches(slot)) {
-				continue;
-			}
-			ItemStack sim = handler.extractItem(i, remaining, true);
-			remaining -= sim.getCount();
-			if (found.isEmpty()) {
-				found = sim.copy();
-			} else {
-				found.grow(sim.getCount());
-			}
-		}
-		return remaining <= 0 ? found : ItemStack.EMPTY;
+		return total;
 	}
 
-	private static void extractExact(IItemHandler handler, ItemStack needed) {
-		int remaining = needed.getCount();
+	private static void extractMatching(IItemHandler handler, ResearchResource resource) {
+		int remaining = resource.count();
 		for (int i = 0; i < handler.getSlots() && remaining > 0; i++) {
 			ItemStack slot = handler.getStackInSlot(i);
-			if (slot.isEmpty() || slot.getItem() != needed.getItem()) {
+			if (!resource.matches(slot)) {
 				continue;
 			}
 			ItemStack extracted = handler.extractItem(i, remaining, false);
@@ -115,13 +97,9 @@ public class ResearchGoal {
 	public List<ItemStack> getResourcesForDisplay() {
 		List<ItemStack> stacks = new ArrayList<>();
 		for (ResearchResource resource : researchResources) {
-			if (resource.item().isPresent()) {
-				stacks.add(new ItemStack(resource.item().get(), Math.max(1, resource.count())));
-			} else if (resource.tag().isPresent()) {
-				var tag = resource.tag().get();
-				var opt = net.minecraft.core.registries.BuiltInRegistries.ITEM.getTag(tag);
-				opt.flatMap(holders -> holders.stream().findFirst()).ifPresent(holder ->
-						stacks.add(new ItemStack(holder.value(), Math.max(1, resource.count()))));
+			ItemStack display = resource.displayStack();
+			if (!display.isEmpty()) {
+				stacks.add(display);
 			}
 		}
 		return stacks;

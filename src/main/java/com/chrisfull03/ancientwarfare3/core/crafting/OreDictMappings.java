@@ -26,6 +26,15 @@ public final class OreDictMappings {
 		return switch (ore) {
 			case "workbench" -> Ingredient.of(Items.CRAFTING_TABLE);
 			case "blockCactus" -> Ingredient.of(Items.CACTUS);
+			case "torch" -> Ingredient.of(Items.TORCH, Items.SOUL_TORCH);
+			case "sand" -> Ingredient.of(Items.SAND, Items.RED_SAND);
+			case "netherrack" -> Ingredient.of(Items.NETHERRACK);
+			case "cropWheat" -> Ingredient.of(Items.WHEAT);
+			case "gemEmerald" -> Ingredient.of(Items.EMERALD);
+			case "sugarcane" -> Ingredient.of(Items.SUGAR_CANE);
+			case "treeSapling" -> Ingredient.of(ItemTags.SAPLINGS);
+			case "slabWood" -> Ingredient.of(ItemTags.WOODEN_SLABS);
+			case "stairWood" -> Ingredient.of(ItemTags.WOODEN_STAIRS);
 			default -> null;
 		};
 	}
@@ -67,7 +76,6 @@ public final class OreDictMappings {
 			case "feather" -> Tags.Items.FEATHERS;
 			case "gunpowder" -> Tags.Items.GUNPOWDERS;
 			case "paper" -> TagKey.create(Registries.ITEM, ResourceLocation.parse("c:papers"));
-			case "torch" -> TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("minecraft", "torches"));
 			case "dyeRed" -> Tags.Items.DYES_RED;
 			case "dyeGreen" -> Tags.Items.DYES_GREEN;
 			case "dyeBlack" -> Tags.Items.DYES_BLACK;
