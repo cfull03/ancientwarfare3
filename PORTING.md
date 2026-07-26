@@ -24,6 +24,8 @@ The pasted AW2 code targets **Forge 1.12.2**. It cannot compile on **NeoForge 1.
 
 ## Core status (current)
 
+**Core major stages: done.** Next module = **Automation**.
+
 **Done:** config, owner/teams, items (+ component split), engineering/research stations + BEs,
 research JSON loader + saved data + login sync (`PacketResearchInit`) plus incremental
 `PacketResearchUpdate` / `PacketResearchStart` (AW2 parity: add/queue/start/finish;
@@ -49,12 +51,21 @@ Core loot tables (`data/ancientwarfare/loot_table/chests/research_note` + inject
 manual (`ItemManual` + `ContainerManual` / `GuiManual`, `ManualContentRegistry` loads
 `registry/manual/**` JSON via `type: "manual_content"`, chapter TOC + paging UI, first-craft
 grant via `WorldData` + `PlayerEvent.ItemCraftedEvent`; `ImageButton` / `TextButton` /
-`TextureData` / JPG `TextureUtils` ported for manual chrome and illustrations).
+`TextureData` / JPG `TextureUtils` ported for manual chrome and illustrations),
+info tool (`ItemInfoTool` + `INFO_TOOL_MODE`, INFO/JSON/LOOT_ENTRY dump modes for blocks and
+item stacks, MenuType + `GuiInfoTool` / `ContainerInfoTool`, Shift-cycle mode; JSON/loot
+clipboard on client).
 
-**Next for Core:** remaining GuiElements (`Text` input widget still deferred — unused by manual).
-Datapack conversion of research_recipes deferred. `PacketManualReload` not ported.
-Structure/NPC faction chest loot still under legacy `assets/.../loot_tables/` for later modules.
-Full Automation `IWorkSite` (upgrades, worker energy, torque) waits for Automation module.
+Core station/item assets cleaned for 1.21.1: `engineering_station` / `research_station`
+blockstates use vanilla `variants` + `facing` (from `BlockBaseCore` / `HorizontalDirectionalBlock`);
+AW2 `forge_marker` copies under `blockstates/core/` converted; model paths point at
+`block/core/*` with existing `textures/blocks/core/*`; Core item models use
+`minecraft:item/generated` / `handheld` parents.
+
+**Deferred (non-blocking for Core completeness):** `Text` GuiElement input widget (needed by
+some Automation GUIs), datapack conversion of research_recipes, `PacketManualReload`,
+Structure/NPC faction chest loot (still under legacy `assets/.../loot_tables/`).
+Full Automation `IWorkSite` (upgrades, worker energy, torque) is Automation-module work.
 
 ## Common API migrations
 

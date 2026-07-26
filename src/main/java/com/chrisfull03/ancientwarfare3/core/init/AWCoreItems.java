@@ -3,6 +3,7 @@ package com.chrisfull03.ancientwarfare3.core.init;
 import com.chrisfull03.ancientwarfare3.core.AncientWarfareCore;
 import com.chrisfull03.ancientwarfare3.core.item.ItemBackpack;
 import com.chrisfull03.ancientwarfare3.core.item.ItemHammer;
+import com.chrisfull03.ancientwarfare3.core.item.ItemInfoTool;
 import com.chrisfull03.ancientwarfare3.core.item.ItemManual;
 import com.chrisfull03.ancientwarfare3.core.item.ItemQuill;
 import com.chrisfull03.ancientwarfare3.core.item.ItemResearchBook;
@@ -36,7 +37,7 @@ public final class AWCoreItems {
 	public static final DeferredItem<ItemResearchBook> RESEARCH_BOOK = ITEMS.register("research_book", ItemResearchBook::new);
 	public static final DeferredItem<ItemResearchNotes> RESEARCH_NOTE = ITEMS.register("research_note", ItemResearchNotes::new);
 	public static final DeferredItem<ItemBackpack> BACKPACK = ITEMS.register("backpack", ItemBackpack::new);
-	public static final DeferredItem<Item> INFO_TOOL = ITEMS.registerSimpleItem("info_tool");
+	public static final DeferredItem<ItemInfoTool> INFO_TOOL = ITEMS.register("info_tool", ItemInfoTool::new);
 
 	// Former ItemComponent damage subtypes
 	public static final DeferredItem<Item> WOODEN_GEAR = ITEMS.registerSimpleItem("wooden_gear");

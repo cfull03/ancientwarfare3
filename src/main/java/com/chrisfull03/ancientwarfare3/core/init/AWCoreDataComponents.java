@@ -49,5 +49,13 @@ public final class AWCoreDataComponents {
 					builder -> builder.persistent(ItemContainerContents.CODEC)
 							.networkSynchronized(ItemContainerContents.STREAM_CODEC));
 
+	/**
+	 * Info tool dump mode (AW2 NBT key {@code mode}): {@code info}, {@code json}, or {@code loot_entry}.
+	 */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> INFO_TOOL_MODE =
+			DATA_COMPONENTS.registerComponentType(
+					"info_tool_mode",
+					builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
 	private AWCoreDataComponents() {}
 }
