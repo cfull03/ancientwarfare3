@@ -1,0 +1,43 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 4,
+          "name": "ancientwarfare:manual"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 4,
+          "name": "ancientwarfare:wooden_hammer"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 4,
+          "name": "ancientwarfare:engineering_station"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 15,
+          "name": "ancientwarfare:steel_ingot",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 4.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 50
+        }
+      ]
+    }
+  ]
+}

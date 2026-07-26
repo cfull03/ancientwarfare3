@@ -42,11 +42,18 @@ hammer work/rotate modes via `HAMMER_WORK_MODE` data component, Shift-toggle unt
 InputHandler/alt-keybinds exist),
 backpack (`ItemBackpack` + sizes 0–3 → 9/18/27/36 slots via `BACKPACK_SIZE`, inventory in
 `BACKPACK_ITEMS` / `ItemContainerContents`, `ItemHandlerBackpack` capability, MenuType +
-`GuiBackpack`; research recipe `data` meta applied on craft; creative tab lists all sizes).
+`GuiBackpack`; research recipe `data` meta applied on craft; creative tab lists all sizes),
+Core loot tables (`data/ancientwarfare/loot_table/chests/research_note` + inject tables;
+`AWCoreLoot` injects into vanilla dungeon chests; research notes gated by
+`INCLUDE_RESEARCH_IN_CHESTS` and use `RESEARCH_NAME` via `set_components`),
+manual (`ItemManual` + `ContainerManual` / `GuiManual`, `ManualContentRegistry` loads
+`registry/manual/**` JSON via `type: "manual_content"`, chapter TOC + paging UI, first-craft
+grant via `WorldData` + `PlayerEvent.ItemCraftedEvent`; `ImageButton` / `TextButton` /
+`TextureData` / JPG `TextureUtils` ported for manual chrome and illustrations).
 
-**Next for Core:** item behaviors (manual), loot tables
-(convert research_note `set_nbt` → data component / `set_custom_data`).
-GuiElement framework largely ported. Datapack conversion of research_recipes deferred.
+**Next for Core:** remaining GuiElements (`Text` input widget still deferred — unused by manual).
+Datapack conversion of research_recipes deferred. `PacketManualReload` not ported.
+Structure/NPC faction chest loot still under legacy `assets/.../loot_tables/` for later modules.
 Full Automation `IWorkSite` (upgrades, worker energy, torque) waits for Automation module.
 
 ## Common API migrations

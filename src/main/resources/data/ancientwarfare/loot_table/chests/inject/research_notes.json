@@ -1,0 +1,18 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 20
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "ancientwarfare:chests/research_note",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}
