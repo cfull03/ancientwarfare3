@@ -1,6 +1,7 @@
 package com.chrisfull03.ancientwarfare3.core.init;
 
 import com.chrisfull03.ancientwarfare3.core.AncientWarfareCore;
+import com.chrisfull03.ancientwarfare3.core.container.ContainerEngineeringStation;
 import com.chrisfull03.ancientwarfare3.core.container.ContainerResearchBook;
 import com.chrisfull03.ancientwarfare3.core.container.ContainerResearchStation;
 import net.minecraft.core.registries.Registries;
@@ -15,6 +16,9 @@ public final class AWCoreMenus {
 
 	public static final DeferredHolder<MenuType<?>, MenuType<ContainerResearchStation>> RESEARCH_STATION =
 			MENUS.register("research_station", () -> IMenuTypeExtension.create(ContainerResearchStation::new));
+
+	public static final DeferredHolder<MenuType<?>, MenuType<ContainerEngineeringStation>> ENGINEERING_STATION =
+			MENUS.register("engineering_station", () -> IMenuTypeExtension.create(ContainerEngineeringStation::new));
 
 	public static final DeferredHolder<MenuType<?>, MenuType<ContainerResearchBook>> RESEARCH_BOOK =
 			MENUS.register("research_book", () -> IMenuTypeExtension.create(

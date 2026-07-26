@@ -3,6 +3,7 @@ package com.chrisfull03.ancientwarfare3.core.block;
 import com.chrisfull03.ancientwarfare3.core.tile.TileEngineeringStation;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -38,9 +39,9 @@ public class BlockEngineeringStation extends BlockBaseCore {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-		if (!level.isClientSide) {
-			// Menu wiring lands with ContainerEngineeringStation port
-			player.displayClientMessage(net.minecraft.network.chat.Component.translatable("guistrings.engineering_station"), true);
+		if (!level.isClientSide && player instanceof ServerPlayer serverPlayer
+				&& level.getBlockEntity(pos) instanceof TileEngineeringStation tile) {
+			serverPlayer.openMenu(tile, buf -> buf.writeBlockPos(pos));
 		}
 		return InteractionResult.sidedSuccess(level.isClientSide);
 	}

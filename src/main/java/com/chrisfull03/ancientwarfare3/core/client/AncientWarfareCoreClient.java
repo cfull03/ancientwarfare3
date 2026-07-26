@@ -2,6 +2,7 @@ package com.chrisfull03.ancientwarfare3.core.client;
 
 import com.chrisfull03.ancientwarfare3.core.AncientWarfareCore;
 import com.chrisfull03.ancientwarfare3.core.gui.GuiResearchBook;
+import com.chrisfull03.ancientwarfare3.core.gui.crafting.GuiEngineeringStation;
 import com.chrisfull03.ancientwarfare3.core.gui.research.GuiResearchStation;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreMenus;
 import net.neoforged.api.distmarker.Dist;
@@ -18,6 +19,7 @@ public class AncientWarfareCoreClient {
 
 	private void registerScreens(RegisterMenuScreensEvent event) {
 		event.register(AWCoreMenus.RESEARCH_STATION.get(), GuiResearchStation::new);
+		event.register(AWCoreMenus.ENGINEERING_STATION.get(), GuiEngineeringStation::new);
 		event.register(AWCoreMenus.RESEARCH_BOOK.get(), GuiResearchBook::new);
 	}
 }

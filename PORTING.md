@@ -25,11 +25,12 @@ The pasted AW2 code targets **Forge 1.12.2**. It cannot compile on **NeoForge 1.
 ## Core status (current)
 
 **Done:** config, owner/teams, items (+ component split), engineering/research stations + BEs,
-research JSON loader + saved data + login sync, MenuTypes for research station/book,
-research GUIs, station tick/queue logic, `/awresearch` command, PacketGui sync.
+research JSON loader + saved data + login sync, MenuTypes for research station/book/engineering,
+research GUIs, engineering station menu (vanilla crafting via extraSlots template matrix),
+station tick/queue logic, `/awresearch` command, PacketGui sync.
 
-**Next for Core:** engineering station menu, full custom GuiElement framework, research
-crafting recipes, item behaviors (hammer/quill/backpack/manual), loot tables.
+**Next for Core:** research crafting recipes (engineering station stubs them empty for now),
+item behaviors (hammer/quill/backpack/manual), loot tables. GuiElement framework largely ported.
 
 ## Common API migrations
 
