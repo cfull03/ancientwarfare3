@@ -1865,5 +1865,18 @@
   "item.ancientwarfare.manual": "Treatise on the Principles of Ruling",
   "item.ancientwarfare.research_book": "Research Book",
   "item.ancientwarfare.research_note": "Research Note",
-  "item.ancientwarfare.info_tool": "Info Tool"
+  "item.ancientwarfare.info_tool": "Info Tool",
+  "block.ancientwarfare.engineering_station": "Engineering Bench",
+  "block.ancientwarfare.research_station": "Research Bench",
+  "item.ancientwarfare.wooden_gear": "Wooden Gear Set",
+  "item.ancientwarfare.iron_gear": "Iron Gear Set",
+  "item.ancientwarfare.steel_gear": "Steel Gear Set",
+  "item.ancientwarfare.wooden_bearings": "Wooden Bushing Set",
+  "item.ancientwarfare.iron_bearings": "Iron Bushing Set Set",
+  "item.ancientwarfare.steel_bearings": "Steel Bushing Set",
+  "item.ancientwarfare.wooden_shaft": "Wooden Torque Shaft",
+  "item.ancientwarfare.iron_shaft": "Iron Torque Shaft",
+  "item.ancientwarfare.steel_shaft": "Steel Torque Shaft",
+  "guistrings.engineering_station": "Engineering Station (GUI pending port)",
+  "guistrings.research_station": "Research Station (GUI pending port)"
 }

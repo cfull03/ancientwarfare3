@@ -22,6 +22,14 @@ The pasted AW2 code targets **Forge 1.12.2**. It cannot compile on **NeoForge 1.
 4. **Structure** — templates, gates, world gen
 5. **Vehicle** — entities, missiles, input, rendering
 
+## Core status (current)
+
+**Done:** config, owner/teams, items (+ component split), engineering/research stations + BEs,
+research JSON loader + saved data + login sync packet, shared GUI/packet ID constants.
+
+**Next for Core:** MenuTypes + GUI framework, research crafting recipes, item behaviors
+(hammer/quill/backpack/manual), commands, loot tables.
+
 ## Common API migrations
 
 | Forge 1.12.2 | NeoForge 1.21.1 |

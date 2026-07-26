@@ -1,0 +1,19 @@
+package com.chrisfull03.ancientwarfare3.core.network;
+
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+public final class AWNetwork {
+	private AWNetwork() {}
+
+	@SubscribeEvent
+	public static void register(RegisterPayloadHandlersEvent event) {
+		PayloadRegistrar registrar = event.registrar(NetworkHandler.CHANNEL_NAME).versioned("1");
+		registrar.playToClient(
+				PacketResearchInit.TYPE,
+				PacketResearchInit.STREAM_CODEC,
+				PacketResearchInit::handleClient
+		);
+	}
+}

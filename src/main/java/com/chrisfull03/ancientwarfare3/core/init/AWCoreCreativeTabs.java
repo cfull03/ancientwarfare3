@@ -18,6 +18,8 @@ public final class AWCoreCreativeTabs {
 					.withTabsBefore(CreativeModeTabs.COMBAT)
 					.icon(() -> AWCoreItems.STEEL_INGOT.get().getDefaultInstance())
 					.displayItems((parameters, output) -> {
+						output.accept(AWCoreBlocks.ENGINEERING_STATION_ITEM.get());
+						output.accept(AWCoreBlocks.RESEARCH_STATION_ITEM.get());
 						output.accept(AWCoreItems.STEEL_INGOT.get());
 						output.accept(AWCoreItems.WOODEN_HAMMER.get());
 						output.accept(AWCoreItems.STONE_HAMMER.get());
@@ -34,6 +36,15 @@ public final class AWCoreCreativeTabs {
 						output.accept(AWCoreItems.RESEARCH_NOTE.get());
 						output.accept(AWCoreItems.BACKPACK.get());
 						output.accept(AWCoreItems.INFO_TOOL.get());
+						output.accept(AWCoreItems.WOODEN_GEAR.get());
+						output.accept(AWCoreItems.IRON_GEAR.get());
+						output.accept(AWCoreItems.STEEL_GEAR.get());
+						output.accept(AWCoreItems.WOODEN_BEARINGS.get());
+						output.accept(AWCoreItems.IRON_BEARINGS.get());
+						output.accept(AWCoreItems.STEEL_BEARINGS.get());
+						output.accept(AWCoreItems.WOODEN_SHAFT.get());
+						output.accept(AWCoreItems.IRON_SHAFT.get());
+						output.accept(AWCoreItems.STEEL_SHAFT.get());
 					})
 					.build());
 

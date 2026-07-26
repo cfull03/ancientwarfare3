@@ -1,20 +1,26 @@
 package com.chrisfull03.ancientwarfare3.core;
 
+import com.chrisfull03.ancientwarfare3.core.config.AWCoreConfig;
+import com.chrisfull03.ancientwarfare3.core.init.AWCoreBlockEntities;
+import com.chrisfull03.ancientwarfare3.core.init.AWCoreBlocks;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreCreativeTabs;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreItems;
+import com.chrisfull03.ancientwarfare3.core.network.AWNetwork;
+import com.chrisfull03.ancientwarfare3.core.registry.RegistryLoader;
+import com.chrisfull03.ancientwarfare3.core.registry.ResearchRegistry;
+import com.chrisfull03.ancientwarfare3.core.research.ResearchTracker;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 /**
  * Ancient Warfare Core — NeoForge 1.21.1 entrypoint.
- * <p>
- * Full gameplay systems are being ported from the Forge 1.12.2 sources under
- * {@code legacy/src/main/java}. This class currently boots registries so the
- * mod loads with original asset namespaces intact.
+ * Ported from Forge 1.12.2 Ancient Warfare 2 Core.
  */
 @Mod(AncientWarfareCore.MOD_ID)
 public class AncientWarfareCore {
@@ -22,15 +28,27 @@ public class AncientWarfareCore {
 	public static final Logger LOG = LogUtils.getLogger();
 
 	public AncientWarfareCore(IEventBus modEventBus, ModContainer modContainer) {
+		modContainer.registerConfig(ModConfig.Type.COMMON, AWCoreConfig.SPEC, "ancientwarfare/AncientWarfare.toml");
+
+		AWCoreBlocks.BLOCKS.register(modEventBus);
 		AWCoreItems.ITEMS.register(modEventBus);
+		AWCoreBlockEntities.BLOCK_ENTITIES.register(modEventBus);
 		AWCoreCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
 
 		modEventBus.addListener(this::commonSetup);
+		modEventBus.addListener(AWNetwork::register);
+		NeoForge.EVENT_BUS.register(ResearchTracker.INSTANCE);
+
+		RegistryLoader.registerParser(new ResearchRegistry.ResearchParser());
 
 		LOG.info("Ancient Warfare Core initializing (NeoForge 1.21.1 port)");
 	}
 
 	private void commonSetup(FMLCommonSetupEvent event) {
-		LOG.info("Ancient Warfare Core common setup complete");
+		event.enqueueWork(() -> {
+			ResearchRegistry.clear();
+			RegistryLoader.load();
+			LOG.info("Loaded {} research goals", ResearchRegistry.getAllResearchGoals().size());
+		});
 	}
 }

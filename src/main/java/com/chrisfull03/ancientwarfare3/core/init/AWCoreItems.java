@@ -6,11 +6,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Core item registry (NeoForge DeferredRegister).
- * <p>
- * Item ids match AW2 so existing textures under
- * {@code assets/ancientwarfare/textures/items/...} continue to resolve once
- * models/item JSON is wired (or via datagen).
+ * Core item registry. Component meta-subtypes from AW2 are split into separate items.
  */
 public final class AWCoreItems {
 	public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(AncientWarfareCore.MOD_ID);
@@ -34,6 +30,17 @@ public final class AWCoreItems {
 	public static final DeferredItem<Item> RESEARCH_NOTE = ITEMS.registerSimpleItem("research_note");
 	public static final DeferredItem<Item> BACKPACK = ITEMS.registerSimpleItem("backpack");
 	public static final DeferredItem<Item> INFO_TOOL = ITEMS.registerSimpleItem("info_tool");
+
+	// Former ItemComponent damage subtypes
+	public static final DeferredItem<Item> WOODEN_GEAR = ITEMS.registerSimpleItem("wooden_gear");
+	public static final DeferredItem<Item> IRON_GEAR = ITEMS.registerSimpleItem("iron_gear");
+	public static final DeferredItem<Item> STEEL_GEAR = ITEMS.registerSimpleItem("steel_gear");
+	public static final DeferredItem<Item> WOODEN_BEARINGS = ITEMS.registerSimpleItem("wooden_bearings");
+	public static final DeferredItem<Item> IRON_BEARINGS = ITEMS.registerSimpleItem("iron_bearings");
+	public static final DeferredItem<Item> STEEL_BEARINGS = ITEMS.registerSimpleItem("steel_bearings");
+	public static final DeferredItem<Item> WOODEN_SHAFT = ITEMS.registerSimpleItem("wooden_shaft");
+	public static final DeferredItem<Item> IRON_SHAFT = ITEMS.registerSimpleItem("iron_shaft");
+	public static final DeferredItem<Item> STEEL_SHAFT = ITEMS.registerSimpleItem("steel_shaft");
 
 	private AWCoreItems() {}
 }

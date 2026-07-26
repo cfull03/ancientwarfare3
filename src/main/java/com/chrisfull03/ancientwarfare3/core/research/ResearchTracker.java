@@ -1,0 +1,159 @@
+package com.chrisfull03.ancientwarfare3.core.research;
+
+import com.chrisfull03.ancientwarfare3.core.network.PacketResearchInit;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+public final class ResearchTracker {
+	public static final ResearchTracker INSTANCE = new ResearchTracker();
+
+	private final ResearchData clientData = new ResearchData();
+
+	private ResearchTracker() {}
+
+	@SubscribeEvent
+	public void playerLogInEvent(PlayerEvent.PlayerLoggedInEvent evt) {
+		if (!(evt.getEntity() instanceof ServerPlayer player)) {
+			return;
+		}
+		ServerLevel level = player.serverLevel();
+		getResearchData(level).onPlayerLogin(player);
+		PacketDistributor.sendToPlayer(player, new PacketResearchInit(getResearchData(level).serializeForPacket()));
+	}
+
+	public void clearResearch(Level level, String playerName) {
+		if (level.isClientSide) {
+			clientData.clearResearchFor(playerName);
+		} else {
+			getResearchData((ServerLevel) level).clearResearchFor(playerName);
+			PacketDistributor.sendToAllPlayers(new PacketResearchInit(getResearchData((ServerLevel) level).serializeForPacket()));
+		}
+	}
+
+	public void removeResearch(Level level, String playerName, String research) {
+		if (level.isClientSide) {
+			clientData.removeResearchFrom(playerName, research);
+		} else {
+			getResearchData((ServerLevel) level).removeResearchFrom(playerName, research);
+			PacketDistributor.sendToAllPlayers(new PacketResearchInit(getResearchData((ServerLevel) level).serializeForPacket()));
+		}
+	}
+
+	public void fillResearch(Level level, String playerName) {
+		if (level.isClientSide) {
+			clientData.fillResearchFor(playerName);
+		} else {
+			getResearchData((ServerLevel) level).fillResearchFor(playerName);
+			PacketDistributor.sendToAllPlayers(new PacketResearchInit(getResearchData((ServerLevel) level).serializeForPacket()));
+		}
+	}
+
+	public void addResearch(Level level, String playerName, String research) {
+		if (level.isClientSide) {
+			clientData.addResearchTo(playerName, research);
+		} else {
+			getResearchData((ServerLevel) level).addResearchTo(playerName, research);
+		}
+	}
+
+	public boolean hasPlayerCompleted(Level level, String player, String research) {
+		if (level.isClientSide) {
+			return clientData.hasPlayerCompletedResearch(player, research);
+		}
+		return getResearchData((ServerLevel) level).hasPlayerCompletedResearch(player, research);
+	}
+
+	public boolean addResearchFromNotes(Level level, String player, String research) {
+		if (hasPlayerCompleted(level, player, research)) {
+			return false;
+		}
+		addResearch(level, player, research);
+		return true;
+	}
+
+	public Set<String> getCompletedResearch(Level level, String playerName) {
+		if (level.isClientSide) {
+			return clientData.getResearchFor(playerName);
+		}
+		return getResearchData((ServerLevel) level).getResearchFor(playerName);
+	}
+
+	public Set<String> getResearchableGoals(Level level, String playerName) {
+		if (level.isClientSide) {
+			return clientData.getResearchableGoals(playerName);
+		}
+		return getResearchData((ServerLevel) level).getResearchableGoals(playerName);
+	}
+
+	public Optional<String> getInProgressResearch(Level level, String playerName) {
+		if (level.isClientSide) {
+			return clientData.getInProgressResearch(playerName);
+		}
+		return getResearchData((ServerLevel) level).getInProgressResearch(playerName);
+	}
+
+	public int getResearchProgress(Level level, String playerName) {
+		if (level.isClientSide) {
+			return clientData.getResearchProgress(playerName);
+		}
+		return getResearchData((ServerLevel) level).getResearchProgress(playerName);
+	}
+
+	public List<String> getQueuedResearch(Level level, String playerName) {
+		if (level.isClientSide) {
+			return clientData.getQueuedResearch(playerName);
+		}
+		return getResearchData((ServerLevel) level).getQueuedResearch(playerName);
+	}
+
+	public void addQueuedResearch(Level level, String playerName, String goal) {
+		if (level.isClientSide) {
+			clientData.addQueuedResearch(playerName, goal);
+		} else {
+			getResearchData((ServerLevel) level).addQueuedResearch(playerName, goal);
+		}
+	}
+
+	public void removeQueuedResearch(Level level, String playerName, String goal) {
+		if (level.isClientSide) {
+			clientData.removeQueuedResearch(playerName, goal);
+		} else {
+			getResearchData((ServerLevel) level).removeQueuedResearch(playerName, goal);
+		}
+	}
+
+	public void startResearch(Level level, String playerName, String goal) {
+		if (level.isClientSide) {
+			clientData.startResearch(playerName, goal);
+		} else {
+			getResearchData((ServerLevel) level).startResearch(playerName, goal);
+		}
+	}
+
+	public boolean addProgress(Level level, String playerName, int amount) {
+		if (level.isClientSide) {
+			return clientData.addProgress(playerName, amount);
+		}
+		return getResearchData((ServerLevel) level).addProgress(playerName, amount);
+	}
+
+	public void applyClientInit(net.minecraft.nbt.CompoundTag tag) {
+		clientData.readFromPacket(tag);
+	}
+
+	public ResearchData getClientData() {
+		return clientData;
+	}
+
+	private ResearchData getResearchData(ServerLevel level) {
+		return ResearchData.get(level);
+	}
+}
