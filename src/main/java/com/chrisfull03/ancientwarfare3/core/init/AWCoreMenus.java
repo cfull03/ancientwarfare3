@@ -1,6 +1,7 @@
 package com.chrisfull03.ancientwarfare3.core.init;
 
 import com.chrisfull03.ancientwarfare3.core.AncientWarfareCore;
+import com.chrisfull03.ancientwarfare3.core.container.ContainerBackpack;
 import com.chrisfull03.ancientwarfare3.core.container.ContainerEngineeringStation;
 import com.chrisfull03.ancientwarfare3.core.container.ContainerResearchBook;
 import com.chrisfull03.ancientwarfare3.core.container.ContainerResearchStation;
@@ -23,6 +24,9 @@ public final class AWCoreMenus {
 	public static final DeferredHolder<MenuType<?>, MenuType<ContainerResearchBook>> RESEARCH_BOOK =
 			MENUS.register("research_book", () -> IMenuTypeExtension.create(
 					(windowId, inv, buf) -> new ContainerResearchBook(windowId, inv)));
+
+	public static final DeferredHolder<MenuType<?>, MenuType<ContainerBackpack>> BACKPACK =
+			MENUS.register("backpack", () -> IMenuTypeExtension.create(ContainerBackpack::new));
 
 	private AWCoreMenus() {}
 }

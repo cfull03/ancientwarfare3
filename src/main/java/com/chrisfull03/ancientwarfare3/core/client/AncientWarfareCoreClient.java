@@ -1,6 +1,7 @@
 package com.chrisfull03.ancientwarfare3.core.client;
 
 import com.chrisfull03.ancientwarfare3.core.AncientWarfareCore;
+import com.chrisfull03.ancientwarfare3.core.gui.GuiBackpack;
 import com.chrisfull03.ancientwarfare3.core.gui.GuiResearchBook;
 import com.chrisfull03.ancientwarfare3.core.gui.crafting.GuiEngineeringStation;
 import com.chrisfull03.ancientwarfare3.core.gui.research.GuiResearchStation;
@@ -21,5 +22,6 @@ public class AncientWarfareCoreClient {
 		event.register(AWCoreMenus.RESEARCH_STATION.get(), GuiResearchStation::new);
 		event.register(AWCoreMenus.ENGINEERING_STATION.get(), GuiEngineeringStation::new);
 		event.register(AWCoreMenus.RESEARCH_BOOK.get(), GuiResearchBook::new);
+		event.register(AWCoreMenus.BACKPACK.get(), GuiBackpack::new);
 	}
 }

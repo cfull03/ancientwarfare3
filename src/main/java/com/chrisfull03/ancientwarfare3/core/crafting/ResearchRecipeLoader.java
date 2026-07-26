@@ -1,6 +1,8 @@
 package com.chrisfull03.ancientwarfare3.core.crafting;
 
 import com.chrisfull03.ancientwarfare3.core.AncientWarfareCore;
+import com.chrisfull03.ancientwarfare3.core.init.AWCoreItems;
+import com.chrisfull03.ancientwarfare3.core.item.ItemBackpack;
 import com.chrisfull03.ancientwarfare3.core.registry.ResearchRegistry;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -255,7 +257,12 @@ public final class ResearchRecipeLoader {
 			return ItemStack.EMPTY;
 		}
 		int count = GsonHelper.getAsInt(result, "count", 1);
-		return new ItemStack(item, Math.max(1, count));
+		ItemStack stack = new ItemStack(item, Math.max(1, count));
+		// AW2 meta/damage on backpack result → BACKPACK_SIZE data component
+		if (item == AWCoreItems.BACKPACK.get() && result.has("data")) {
+			ItemBackpack.setSizeIndex(stack, GsonHelper.getAsInt(result, "data"));
+		}
+		return stack;
 	}
 
 	@Nullable

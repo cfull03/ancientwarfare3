@@ -11,6 +11,7 @@ import com.chrisfull03.ancientwarfare3.core.init.AWCoreCreativeTabs;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreDataComponents;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreItems;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreMenus;
+import com.chrisfull03.ancientwarfare3.core.inventory.ItemHandlerBackpack;
 import com.chrisfull03.ancientwarfare3.core.network.AWNetwork;
 import com.chrisfull03.ancientwarfare3.core.registry.RegistryLoader;
 import com.chrisfull03.ancientwarfare3.core.registry.ResearchRegistry;
@@ -21,6 +22,8 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.slf4j.Logger;
@@ -46,6 +49,7 @@ public class AncientWarfareCore {
 		AWCoreIngredientTypes.INGREDIENT_TYPES.register(modEventBus);
 
 		modEventBus.addListener(this::commonSetup);
+		modEventBus.addListener(this::registerCapabilities);
 		modEventBus.addListener(AWNetwork::register);
 		NeoForge.EVENT_BUS.register(ResearchTracker.INSTANCE);
 		NeoForge.EVENT_BUS.addListener(this::registerCommands);
@@ -64,6 +68,13 @@ public class AncientWarfareCore {
 			ResearchRecipeLoader.load();
 			LOG.info("Loaded {} research crafting recipes", AWCraftingManager.getRecipes().size());
 		});
+	}
+
+	private void registerCapabilities(RegisterCapabilitiesEvent event) {
+		event.registerItem(
+				Capabilities.ItemHandler.ITEM,
+				(stack, ctx) -> new ItemHandlerBackpack(stack),
+				AWCoreItems.BACKPACK.get());
 	}
 
 	private void registerCommands(RegisterCommandsEvent event) {

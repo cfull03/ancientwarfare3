@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -30,6 +31,23 @@ public final class AWCoreDataComponents {
 			DATA_COMPONENTS.registerComponentType(
 					"hammer_work_mode",
 					builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
+	/**
+	 * Backpack size index 0–3 (AW2 item damage/meta). Slot count = (size + 1) * 9.
+	 */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BACKPACK_SIZE =
+			DATA_COMPONENTS.registerComponentType(
+					"backpack_size",
+					builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+	/**
+	 * Backpack inventory contents (AW2 NBT key {@code backpackItems}).
+	 */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> BACKPACK_ITEMS =
+			DATA_COMPONENTS.registerComponentType(
+					"backpack_items",
+					builder -> builder.persistent(ItemContainerContents.CODEC)
+							.networkSynchronized(ItemContainerContents.STREAM_CODEC));
 
 	private AWCoreDataComponents() {}
 }
