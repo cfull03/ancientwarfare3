@@ -28,9 +28,15 @@ The pasted AW2 code targets **Forge 1.12.2**. It cannot compile on **NeoForge 1.
 research JSON loader + saved data + login sync, MenuTypes for research station/book/engineering,
 research GUIs, engineering station menu (vanilla crafting via extraSlots template matrix),
 station tick/queue logic, `/awresearch` command, PacketGui sync,
-research crafting recipes (AW2 JSON loader + research-gated matching at engineering station).
+research crafting recipes (AW2 JSON loader + research-gated matching at engineering station),
+vanilla datapack crafting recipes for Core unlock items (`data/ancientwarfare/recipe/`:
+stations, research book, manual, gears/bearings/shafts). `steel_ingot` stays research-only
+(`research_recipes/core/steel_ingot.json`, research `refining`),
+research notes (`ItemResearchNotes` + `AWCoreDataComponents.RESEARCH_NAME`, creative-tab
+variants, `addResearchFromNotes` / `addProgressFromNotes`).
 
-**Next for Core:** item behaviors (hammer/quill/backpack/manual), loot tables.
+**Next for Core:** item behaviors (hammer/quill/backpack/manual), loot tables
+(convert research_note `set_nbt` → data component / `set_custom_data`).
 GuiElement framework largely ported. Datapack conversion of research_recipes deferred.
 
 ## Common API migrations

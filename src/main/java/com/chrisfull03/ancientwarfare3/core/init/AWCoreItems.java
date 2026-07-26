@@ -2,6 +2,7 @@ package com.chrisfull03.ancientwarfare3.core.init;
 
 import com.chrisfull03.ancientwarfare3.core.AncientWarfareCore;
 import com.chrisfull03.ancientwarfare3.core.item.ItemResearchBook;
+import com.chrisfull03.ancientwarfare3.core.item.ItemResearchNotes;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -28,7 +29,7 @@ public final class AWCoreItems {
 
 	public static final DeferredItem<Item> MANUAL = ITEMS.registerSimpleItem("manual");
 	public static final DeferredItem<ItemResearchBook> RESEARCH_BOOK = ITEMS.register("research_book", ItemResearchBook::new);
-	public static final DeferredItem<Item> RESEARCH_NOTE = ITEMS.registerSimpleItem("research_note");
+	public static final DeferredItem<ItemResearchNotes> RESEARCH_NOTE = ITEMS.register("research_note", ItemResearchNotes::new);
 	public static final DeferredItem<Item> BACKPACK = ITEMS.registerSimpleItem("backpack");
 	public static final DeferredItem<Item> INFO_TOOL = ITEMS.registerSimpleItem("info_tool");
 

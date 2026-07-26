@@ -8,6 +8,7 @@ import com.chrisfull03.ancientwarfare3.core.crafting.ResearchRecipeLoader;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreBlockEntities;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreBlocks;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreCreativeTabs;
+import com.chrisfull03.ancientwarfare3.core.init.AWCoreDataComponents;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreItems;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreMenus;
 import com.chrisfull03.ancientwarfare3.core.network.AWNetwork;
@@ -38,6 +39,7 @@ public class AncientWarfareCore {
 
 		AWCoreBlocks.BLOCKS.register(modEventBus);
 		AWCoreItems.ITEMS.register(modEventBus);
+		AWCoreDataComponents.DATA_COMPONENTS.register(modEventBus);
 		AWCoreBlockEntities.BLOCK_ENTITIES.register(modEventBus);
 		AWCoreMenus.MENUS.register(modEventBus);
 		AWCoreCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);

@@ -1,6 +1,7 @@
 package com.chrisfull03.ancientwarfare3.core.research;
 
 import com.chrisfull03.ancientwarfare3.core.network.PacketResearchInit;
+import com.chrisfull03.ancientwarfare3.core.registry.ResearchRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -78,6 +79,21 @@ public final class ResearchTracker {
 		}
 		addResearch(level, player, research);
 		return true;
+	}
+
+	/**
+	 * AW2 parity: when the note's research is already known, add 1/4 of that goal's
+	 * total research time toward the player's current in-progress research.
+	 */
+	public boolean addProgressFromNotes(Level level, String player, String research) {
+		if (level.isClientSide) {
+			return false;
+		}
+		ResearchGoal goal = ResearchRegistry.getResearch(research);
+		if (goal == null) {
+			return false;
+		}
+		return getResearchData((ServerLevel) level).addProgress(player, goal.getTotalResearchTime() / 4);
 	}
 
 	public Set<String> getCompletedResearch(Level level, String playerName) {

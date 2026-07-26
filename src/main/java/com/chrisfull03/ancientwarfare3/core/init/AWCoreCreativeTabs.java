@@ -1,6 +1,7 @@
 package com.chrisfull03.ancientwarfare3.core.init;
 
 import com.chrisfull03.ancientwarfare3.core.AncientWarfareCore;
+import com.chrisfull03.ancientwarfare3.core.item.ItemResearchNotes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -33,7 +34,7 @@ public final class AWCoreCreativeTabs {
 						output.accept(AWCoreItems.DIAMOND_QUILL.get());
 						output.accept(AWCoreItems.MANUAL.get());
 						output.accept(AWCoreItems.RESEARCH_BOOK.get());
-						output.accept(AWCoreItems.RESEARCH_NOTE.get());
+						ItemResearchNotes.addNotesForAllGoals(output::accept);
 						output.accept(AWCoreItems.BACKPACK.get());
 						output.accept(AWCoreItems.INFO_TOOL.get());
 						output.accept(AWCoreItems.WOODEN_GEAR.get());
