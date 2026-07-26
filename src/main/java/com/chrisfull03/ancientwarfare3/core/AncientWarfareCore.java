@@ -1,10 +1,12 @@
 package com.chrisfull03.ancientwarfare3.core;
 
+import com.chrisfull03.ancientwarfare3.core.command.CommandResearch;
 import com.chrisfull03.ancientwarfare3.core.config.AWCoreConfig;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreBlockEntities;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreBlocks;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreCreativeTabs;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreItems;
+import com.chrisfull03.ancientwarfare3.core.init.AWCoreMenus;
 import com.chrisfull03.ancientwarfare3.core.network.AWNetwork;
 import com.chrisfull03.ancientwarfare3.core.registry.RegistryLoader;
 import com.chrisfull03.ancientwarfare3.core.registry.ResearchRegistry;
@@ -16,6 +18,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.slf4j.Logger;
 
 /**
@@ -33,11 +36,13 @@ public class AncientWarfareCore {
 		AWCoreBlocks.BLOCKS.register(modEventBus);
 		AWCoreItems.ITEMS.register(modEventBus);
 		AWCoreBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+		AWCoreMenus.MENUS.register(modEventBus);
 		AWCoreCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
 
 		modEventBus.addListener(this::commonSetup);
 		modEventBus.addListener(AWNetwork::register);
 		NeoForge.EVENT_BUS.register(ResearchTracker.INSTANCE);
+		NeoForge.EVENT_BUS.addListener(this::registerCommands);
 
 		RegistryLoader.registerParser(new ResearchRegistry.ResearchParser());
 
@@ -50,5 +55,9 @@ public class AncientWarfareCore {
 			RegistryLoader.load();
 			LOG.info("Loaded {} research goals", ResearchRegistry.getAllResearchGoals().size());
 		});
+	}
+
+	private void registerCommands(RegisterCommandsEvent event) {
+		CommandResearch.register(event.getDispatcher());
 	}
 }

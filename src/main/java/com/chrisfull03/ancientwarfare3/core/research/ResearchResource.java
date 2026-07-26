@@ -28,4 +28,14 @@ public record ResearchResource(Optional<Item> item, Optional<TagKey<Item>> tag, 
 		}
 		return tag.map(Ingredient::of).orElse(Ingredient.EMPTY);
 	}
+
+	public boolean matches(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return false;
+		}
+		if (item.isPresent()) {
+			return stack.is(item.get());
+		}
+		return tag.map(stack::is).orElse(false);
+	}
 }

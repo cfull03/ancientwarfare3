@@ -17,6 +17,7 @@ public final class AWCoreConfig {
 	public static final ModConfigSpec.BooleanValue USE_RESEARCH_SYSTEM;
 	public static final ModConfigSpec.BooleanValue ENABLE_RESEARCH_RESOURCE_USE;
 	public static final ModConfigSpec.DoubleValue ENERGY_PER_RESEARCH_UNIT;
+	public static final ModConfigSpec.IntValue RESEARCH_PER_TICK;
 
 	public static final ModConfigSpec.BooleanValue NPC_DIALOGUE;
 	public static final ModConfigSpec.BooleanValue NEMESIS_FACTIONS;
@@ -57,6 +58,8 @@ public final class AWCoreConfig {
 				.define("use_research_resources", true);
 		ENERGY_PER_RESEARCH_UNIT = builder.comment("Energy consumed per research tick.")
 				.defineInRange("energy_used_per_research_tick", 1.0D, 0.0D, Double.MAX_VALUE);
+		RESEARCH_PER_TICK = builder.comment("Torque injected into research station each tick while its GUI is open.")
+				.defineInRange("research_per_tick", 1, 0, 1000);
 		builder.pop();
 
 		builder.comment("AW2 Tweaked options").push("04_tweaks");

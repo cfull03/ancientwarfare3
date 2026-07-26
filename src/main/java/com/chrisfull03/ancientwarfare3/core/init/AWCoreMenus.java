@@ -1,0 +1,24 @@
+package com.chrisfull03.ancientwarfare3.core.init;
+
+import com.chrisfull03.ancientwarfare3.core.AncientWarfareCore;
+import com.chrisfull03.ancientwarfare3.core.container.ContainerResearchBook;
+import com.chrisfull03.ancientwarfare3.core.container.ContainerResearchStation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.inventory.MenuType;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class AWCoreMenus {
+	public static final DeferredRegister<MenuType<?>> MENUS =
+			DeferredRegister.create(Registries.MENU, AncientWarfareCore.MOD_ID);
+
+	public static final DeferredHolder<MenuType<?>, MenuType<ContainerResearchStation>> RESEARCH_STATION =
+			MENUS.register("research_station", () -> IMenuTypeExtension.create(ContainerResearchStation::new));
+
+	public static final DeferredHolder<MenuType<?>, MenuType<ContainerResearchBook>> RESEARCH_BOOK =
+			MENUS.register("research_book", () -> IMenuTypeExtension.create(
+					(windowId, inv, buf) -> new ContainerResearchBook(windowId, inv)));
+
+	private AWCoreMenus() {}
+}

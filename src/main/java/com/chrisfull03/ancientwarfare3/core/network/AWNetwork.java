@@ -15,5 +15,10 @@ public final class AWNetwork {
 				PacketResearchInit.STREAM_CODEC,
 				PacketResearchInit::handleClient
 		);
+		registrar.playBidirectional(
+				PacketGui.TYPE,
+				PacketGui.STREAM_CODEC,
+				PacketGui::handle
+		);
 	}
 }

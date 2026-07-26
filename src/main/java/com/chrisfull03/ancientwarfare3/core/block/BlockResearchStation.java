@@ -1,14 +1,18 @@
 package com.chrisfull03.ancientwarfare3.core.block;
 
+import com.chrisfull03.ancientwarfare3.core.init.AWCoreBlockEntities;
 import com.chrisfull03.ancientwarfare3.core.tile.TileResearchStation;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
@@ -31,10 +35,23 @@ public class BlockResearchStation extends BlockBaseCore {
 		return new TileResearchStation(pos, state);
 	}
 
+	@Nullable
+	@Override
+	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+		return level.isClientSide ? null : createTickerHelper(type, AWCoreBlockEntities.RESEARCH_STATION.get(), TileResearchStation::serverTick);
+	}
+
+	@Nullable
+	protected static <E extends BlockEntity, A extends BlockEntity> BlockEntityTicker<A> createTickerHelper(
+			BlockEntityType<A> actual, BlockEntityType<E> expected, BlockEntityTicker<? super E> ticker) {
+		return expected == actual ? (BlockEntityTicker<A>) ticker : null;
+	}
+
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-		if (!level.isClientSide) {
-			player.displayClientMessage(net.minecraft.network.chat.Component.translatable("guistrings.research_station"), true);
+		if (!level.isClientSide && player instanceof ServerPlayer serverPlayer
+				&& level.getBlockEntity(pos) instanceof TileResearchStation tile) {
+			serverPlayer.openMenu(tile, buf -> buf.writeBlockPos(pos));
 		}
 		return InteractionResult.sidedSuccess(level.isClientSide);
 	}

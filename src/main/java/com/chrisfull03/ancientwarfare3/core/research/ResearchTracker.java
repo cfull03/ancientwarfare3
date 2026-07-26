@@ -34,7 +34,7 @@ public final class ResearchTracker {
 			clientData.clearResearchFor(playerName);
 		} else {
 			getResearchData((ServerLevel) level).clearResearchFor(playerName);
-			PacketDistributor.sendToAllPlayers(new PacketResearchInit(getResearchData((ServerLevel) level).serializeForPacket()));
+			broadcastFull(level);
 		}
 	}
 
@@ -43,7 +43,7 @@ public final class ResearchTracker {
 			clientData.removeResearchFrom(playerName, research);
 		} else {
 			getResearchData((ServerLevel) level).removeResearchFrom(playerName, research);
-			PacketDistributor.sendToAllPlayers(new PacketResearchInit(getResearchData((ServerLevel) level).serializeForPacket()));
+			broadcastFull(level);
 		}
 	}
 
@@ -52,7 +52,7 @@ public final class ResearchTracker {
 			clientData.fillResearchFor(playerName);
 		} else {
 			getResearchData((ServerLevel) level).fillResearchFor(playerName);
-			PacketDistributor.sendToAllPlayers(new PacketResearchInit(getResearchData((ServerLevel) level).serializeForPacket()));
+			broadcastFull(level);
 		}
 	}
 
@@ -61,6 +61,7 @@ public final class ResearchTracker {
 			clientData.addResearchTo(playerName, research);
 		} else {
 			getResearchData((ServerLevel) level).addResearchTo(playerName, research);
+			broadcastFull(level);
 		}
 	}
 
@@ -80,6 +81,10 @@ public final class ResearchTracker {
 	}
 
 	public Set<String> getCompletedResearch(Level level, String playerName) {
+		return getCompletedResearchFor(level, playerName);
+	}
+
+	public Set<String> getCompletedResearchFor(Level level, String playerName) {
 		if (level.isClientSide) {
 			return clientData.getResearchFor(playerName);
 		}
@@ -94,6 +99,10 @@ public final class ResearchTracker {
 	}
 
 	public Optional<String> getInProgressResearch(Level level, String playerName) {
+		return getCurrentGoal(level, playerName);
+	}
+
+	public Optional<String> getCurrentGoal(Level level, String playerName) {
 		if (level.isClientSide) {
 			return clientData.getInProgressResearch(playerName);
 		}
@@ -101,13 +110,29 @@ public final class ResearchTracker {
 	}
 
 	public int getResearchProgress(Level level, String playerName) {
+		return getProgress(level, playerName);
+	}
+
+	public int getProgress(Level level, String playerName) {
 		if (level.isClientSide) {
 			return clientData.getResearchProgress(playerName);
 		}
 		return getResearchData((ServerLevel) level).getResearchProgress(playerName);
 	}
 
+	public void setProgress(Level level, String playerName, int progress) {
+		if (level.isClientSide) {
+			clientData.setCurrentResearchProgress(playerName, progress);
+		} else {
+			getResearchData((ServerLevel) level).setCurrentResearchProgress(playerName, progress);
+		}
+	}
+
 	public List<String> getQueuedResearch(Level level, String playerName) {
+		return getResearchQueueFor(level, playerName);
+	}
+
+	public List<String> getResearchQueueFor(Level level, String playerName) {
 		if (level.isClientSide) {
 			return clientData.getQueuedResearch(playerName);
 		}
@@ -115,6 +140,10 @@ public final class ResearchTracker {
 	}
 
 	public void addQueuedResearch(Level level, String playerName, String goal) {
+		addQueuedGoal(level, playerName, goal);
+	}
+
+	public void addQueuedGoal(Level level, String playerName, String goal) {
 		if (level.isClientSide) {
 			clientData.addQueuedResearch(playerName, goal);
 		} else {
@@ -123,6 +152,10 @@ public final class ResearchTracker {
 	}
 
 	public void removeQueuedResearch(Level level, String playerName, String goal) {
+		removeQueuedGoal(level, playerName, goal);
+	}
+
+	public void removeQueuedGoal(Level level, String playerName, String goal) {
 		if (level.isClientSide) {
 			clientData.removeQueuedResearch(playerName, goal);
 		} else {
@@ -135,6 +168,15 @@ public final class ResearchTracker {
 			clientData.startResearch(playerName, goal);
 		} else {
 			getResearchData((ServerLevel) level).startResearch(playerName, goal);
+		}
+	}
+
+	public void finishResearch(Level level, String playerName, String goal) {
+		if (level.isClientSide) {
+			clientData.finishResearch(playerName, goal);
+		} else {
+			getResearchData((ServerLevel) level).finishResearch(playerName, goal);
+			broadcastFull(level);
 		}
 	}
 
@@ -151,6 +193,12 @@ public final class ResearchTracker {
 
 	public ResearchData getClientData() {
 		return clientData;
+	}
+
+	private void broadcastFull(Level level) {
+		if (level instanceof ServerLevel serverLevel) {
+			PacketDistributor.sendToAllPlayers(new PacketResearchInit(getResearchData(serverLevel).serializeForPacket()));
+		}
 	}
 
 	private ResearchData getResearchData(ServerLevel level) {
