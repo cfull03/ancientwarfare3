@@ -1,17 +1,17 @@
 package com.chrisfull03.ancientwarfare3.core.gui;
 
 import com.chrisfull03.ancientwarfare3.core.container.ContainerResearchBook;
+import com.chrisfull03.ancientwarfare3.core.gui.elements.Button;
+import com.chrisfull03.ancientwarfare3.core.gui.elements.Checkbox;
+import com.chrisfull03.ancientwarfare3.core.gui.elements.CompositeScrolled;
+import com.chrisfull03.ancientwarfare3.core.gui.elements.ItemSlot;
+import com.chrisfull03.ancientwarfare3.core.gui.elements.Label;
 import com.chrisfull03.ancientwarfare3.core.item.ItemResearchBook;
 import com.chrisfull03.ancientwarfare3.core.registry.ResearchRegistry;
 import com.chrisfull03.ancientwarfare3.core.research.ResearchGoal;
 import com.chrisfull03.ancientwarfare3.core.research.ResearchTracker;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
@@ -20,116 +20,115 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
-public class GuiResearchBook extends AbstractContainerScreen<ContainerResearchBook> {
-	private static final ResourceLocation TEXTURE =
-			ResourceLocation.withDefaultNamespace("textures/gui/container/generic_54.png");
+/**
+ * AW2-styled research book GUI.
+ * Research-mode list is fully ported; recipe mode will return when crafting recipes are ported.
+ */
+public class GuiResearchBook extends GuiContainerBase<ContainerResearchBook> {
 
-	private final List<AbstractWidget> goalWidgets = new ArrayList<>();
-	private int scroll;
+	private ResearchGoal selectedGoal = null;
+	private CompositeScrolled area;
+	private CompositeScrolled detailsArea;
+	private Checkbox modeBox;
 
-	public GuiResearchBook(ContainerResearchBook menu, Inventory playerInventory, Component title) {
-		super(menu, playerInventory, title);
-		this.imageWidth = 176;
-		this.imageHeight = 222;
+	public GuiResearchBook(ContainerResearchBook container, Inventory inv, Component title) {
+		super(container, 400, 240);
 	}
 
 	@Override
-	protected void init() {
-		super.init();
-		rebuildList();
-		addRenderableWidget(Button.builder(Component.literal("▲"), b -> {
-			scroll = Math.max(0, scroll - 1);
-			rebuildList();
-		}).bounds(leftPos + imageWidth - 22, topPos + 16, 14, 14).build());
-		addRenderableWidget(Button.builder(Component.literal("▼"), b -> {
-			scroll++;
-			rebuildList();
-		}).bounds(leftPos + imageWidth - 22, topPos + 100, 14, 14).build());
+	public void initElements() {
+		area = new CompositeScrolled(this, 0, 40, imageWidth / 2, imageHeight - 40);
+		addGuiElement(area);
+		modeBox = new Checkbox(8, 8, 16, 16, "guistrings.research.research_mode") {
+			@Override
+			public void onToggled() {
+				refreshGui();
+			}
+		};
+		modeBox.setChecked(true);
+		addGuiElement(modeBox);
+
+		detailsArea = new CompositeScrolled(this, imageWidth / 2, 40, imageWidth / 2, imageHeight - 40);
+		addGuiElement(detailsArea);
 	}
 
-	private void rebuildList() {
-		goalWidgets.forEach(this::removeWidget);
-		goalWidgets.clear();
+	@Override
+	public void setupElements() {
+		area.clearElements();
+		detailsArea.clearElements();
+		modeBox.setChecked(true);
+		addResearchModeControls();
+	}
 
-		String researcher = null;
+	private String researcherName() {
 		ItemStack held = menu.player.getMainHandItem();
-		if (held.getItem() instanceof ItemResearchBook) {
-			researcher = ItemResearchBook.getResearcherName(held);
+		String name = ItemResearchBook.getResearcherName(held);
+		if (name == null) {
+			name = ItemResearchBook.getResearcherName(menu.player.getOffhandItem());
 		}
-		if (researcher == null) {
-			held = menu.player.getOffhandItem();
-			if (held.getItem() instanceof ItemResearchBook) {
-				researcher = ItemResearchBook.getResearcherName(held);
-			}
+		if (name == null) {
+			name = menu.player.getGameProfile().getName();
 		}
-		if (researcher == null) {
-			researcher = menu.player.getGameProfile().getName();
-		}
+		return name;
+	}
 
-		Set<String> completed = ResearchTracker.INSTANCE.getCompletedResearchFor(minecraft.level, researcher);
-		Set<String> researchable = ResearchTracker.INSTANCE.getResearchableGoals(minecraft.level, researcher);
+	private void addResearchModeControls() {
 		List<ResearchGoal> goals = new ArrayList<>(ResearchRegistry.getAllResearchGoals());
-		goals.sort(Comparator.comparing(ResearchGoal::getName));
+		goals.sort(Comparator.comparing(g -> I18n.get(g.getUnlocalizedName())));
+		String researcher = researcherName();
+		Set<String> completed = ResearchTracker.INSTANCE.getCompletedResearchFor(player.level(), researcher);
+		Set<String> researchable = ResearchTracker.INSTANCE.getResearchableGoals(player.level(), researcher);
 
-		int maxScroll = Math.max(0, goals.size() - 8);
-		scroll = Math.min(scroll, maxScroll);
-
-		int y = topPos + 18;
-		for (int i = scroll; i < goals.size() && i < scroll + 8; i++) {
-			ResearchGoal goal = goals.get(i);
-			String status;
-			int color;
+		int totalHeight = 8;
+		for (ResearchGoal goal : goals) {
+			String prefix;
 			if (completed.contains(goal.getName())) {
-				status = "✓";
-				color = 0xFF2E7D32;
+				prefix = "§a✓ ";
 			} else if (researchable.contains(goal.getName())) {
-				status = "○";
-				color = 0xFFF9A825;
+				prefix = "§e○ ";
 			} else {
-				status = "×";
-				color = 0xFFC62828;
+				prefix = "§c× ";
 			}
-			Component label = Component.literal(status + " ").append(Component.translatable(goal.getUnlocalizedName()));
-			GoalLabel widget = new GoalLabel(leftPos + 8, y, 140, 12, label, color);
-			goalWidgets.add(widget);
-			addRenderableWidget(widget);
-			y += 12;
+			Button button = new Button(8, totalHeight, 160, 10, prefix + I18n.get(goal.getUnlocalizedName())) {
+				@Override
+				protected void onPressed() {
+					selectedGoal = goal;
+					refreshGui();
+				}
+			};
+			area.addGuiElement(button);
+			totalHeight += 12;
 		}
-	}
+		area.setAreaSize(totalHeight);
 
-	@Override
-	protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-		graphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, 6 * 18 + 17);
-		graphics.blit(TEXTURE, leftPos, topPos + 6 * 18 + 17, 0, 126, imageWidth, 96);
-	}
+		totalHeight = 8;
+		detailsArea.addGuiElement(new Button(8, totalHeight, 160, 10,
+				selectedGoal == null ? "guistrings.no_selection" : selectedGoal.getUnlocalizedName()));
+		totalHeight += 16;
 
-	@Override
-	protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-		graphics.drawString(font, title, 8, 6, 0x404040, false);
-	}
-
-	@Override
-	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-		renderBackground(graphics, mouseX, mouseY, partialTick);
-		super.render(graphics, mouseX, mouseY, partialTick);
-		renderTooltip(graphics, mouseX, mouseY);
-	}
-
-	private static final class GoalLabel extends AbstractWidget {
-		private final int color;
-
-		private GoalLabel(int x, int y, int w, int h, Component message, int color) {
-			super(x, y, w, h, message);
-			this.color = color;
-			this.active = false;
+		if (selectedGoal != null) {
+			detailsArea.addGuiElement(new Label(8, totalHeight, I18n.get("guistrings.research.research_time", selectedGoal.getTotalResearchTime())));
+			totalHeight += 14;
+			detailsArea.addGuiElement(new Label(8, totalHeight, "guistrings.research.resources_needed"));
+			totalHeight += 14;
+			int i = 0;
+			for (ItemStack stack : selectedGoal.getResourcesForDisplay()) {
+				detailsArea.addGuiElement(new ItemSlot(8 + 18 * (i % 9), totalHeight + 18 * (i / 9), stack, this));
+				i++;
+			}
+			if (i > 0) {
+				totalHeight += 18 * (1 + (i - 1) / 9);
+			}
+			Set<ResearchGoal> deps = selectedGoal.getDependencies();
+			if (!deps.isEmpty()) {
+				detailsArea.addGuiElement(new Label(8, totalHeight, "guistrings.research.research_needed"));
+				totalHeight += 14;
+				for (ResearchGoal goal : deps) {
+					detailsArea.addGuiElement(new Label(8, totalHeight, goal.getUnlocalizedName()));
+					totalHeight += 12;
+				}
+			}
 		}
-
-		@Override
-		protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-			graphics.drawString(net.minecraft.client.Minecraft.getInstance().font, getMessage(), getX(), getY() + 2, color, false);
-		}
-
-		@Override
-		protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
+		detailsArea.setAreaSize(totalHeight + 8);
 	}
 }

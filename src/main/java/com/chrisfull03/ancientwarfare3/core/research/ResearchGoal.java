@@ -112,8 +112,26 @@ public class ResearchGoal {
 		return researchResources;
 	}
 
+	public List<ItemStack> getResourcesForDisplay() {
+		List<ItemStack> stacks = new ArrayList<>();
+		for (ResearchResource resource : researchResources) {
+			if (resource.item().isPresent()) {
+				stacks.add(new ItemStack(resource.item().get(), Math.max(1, resource.count())));
+			} else if (resource.tag().isPresent()) {
+				var tag = resource.tag().get();
+				var opt = net.minecraft.core.registries.BuiltInRegistries.ITEM.getTag(tag);
+				opt.flatMap(holders -> holders.stream().findFirst()).ifPresent(holder ->
+						stacks.add(new ItemStack(holder.value(), Math.max(1, resource.count()))));
+			}
+		}
+		return stacks;
+	}
+
 	public Set<ResearchGoal> getDependencies() {
-		return dependencies.stream().map(ResearchRegistry::getResearch).collect(Collectors.toSet());
+		return dependencies.stream()
+				.map(ResearchRegistry::getResearch)
+				.filter(java.util.Objects::nonNull)
+				.collect(Collectors.toSet());
 	}
 
 	boolean canResearch(Set<String> knownResearch) {

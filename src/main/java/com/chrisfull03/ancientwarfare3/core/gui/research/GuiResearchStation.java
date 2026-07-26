@@ -1,152 +1,195 @@
 package com.chrisfull03.ancientwarfare3.core.gui.research;
 
+import com.chrisfull03.ancientwarfare3.core.block.Direction;
+import com.chrisfull03.ancientwarfare3.core.container.ContainerResearchBook;
 import com.chrisfull03.ancientwarfare3.core.container.ContainerResearchStation;
-import com.chrisfull03.ancientwarfare3.core.interfaces.IContainerGuiCallback;
+import com.chrisfull03.ancientwarfare3.core.gui.GuiContainerBase;
+import com.chrisfull03.ancientwarfare3.core.gui.GuiResearchBook;
+import com.chrisfull03.ancientwarfare3.core.gui.elements.Button;
+import com.chrisfull03.ancientwarfare3.core.gui.elements.Checkbox;
+import com.chrisfull03.ancientwarfare3.core.gui.elements.ItemSlot;
+import com.chrisfull03.ancientwarfare3.core.gui.elements.Label;
+import com.chrisfull03.ancientwarfare3.core.gui.elements.ProgressBar;
+import com.chrisfull03.ancientwarfare3.core.gui.elements.Tooltip;
 import com.chrisfull03.ancientwarfare3.core.registry.ResearchRegistry;
 import com.chrisfull03.ancientwarfare3.core.research.ResearchGoal;
-import com.chrisfull03.ancientwarfare3.core.research.ResearchTracker;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class GuiResearchStation extends AbstractContainerScreen<ContainerResearchStation> implements IContainerGuiCallback {
-	private static final ResourceLocation TEXTURE =
-			ResourceLocation.withDefaultNamespace("textures/gui/container/generic_54.png");
+/**
+ * AW2-styled research station GUI (GuiContainerBase + GuiElement widgets).
+ */
+public class GuiResearchStation extends GuiContainerBase<ContainerResearchStation> {
 
-	private final List<Button> queueButtons = new ArrayList<>();
+	private Label researcherLabel;
+	private Label researchGoalLabel;
+	private ProgressBar bar;
+	private Checkbox useAdjacentInventory;
+	private Button info;
+	private Button invDir;
+	private Button invSide;
+	private final ItemSlot[] layoutSlots = new ItemSlot[9];
 
-	public GuiResearchStation(ContainerResearchStation menu, Inventory playerInventory, Component title) {
-		super(menu, playerInventory, title);
-		this.imageWidth = 176;
-		this.imageHeight = 222;
+	public GuiResearchStation(ContainerResearchStation container, Inventory inv, Component title) {
+		super(container, 178, 240);
 	}
 
 	@Override
-	protected void init() {
-		super.init();
-		menu.setGui(this);
-		rebuildButtons();
-	}
+	public void initElements() {
+		String name = getContainer().researcherName == null ? "guistrings.research.no_researcher" : getContainer().researcherName;
+		researcherLabel = new Label(8, 8, name);
+		addGuiElement(researcherLabel);
 
-	private void rebuildButtons() {
-		queueButtons.forEach(this::removeWidget);
-		queueButtons.clear();
-
-		int x = leftPos + 8;
-		int y = topPos + 20;
-		addRenderableWidget(Button.builder(Component.translatable("guistrings.research.adj_inv"), b -> menu.toggleUseAdjacentInventory())
-				.bounds(x + 90, y, 70, 12)
-				.build());
-
-		String researcher = menu.researcherName;
-		if (researcher == null) {
-			return;
-		}
-
-		int buttonY = topPos + 95;
-		List<String> researchable = new ArrayList<>(ResearchTracker.INSTANCE.getResearchableGoals(minecraft.level, researcher));
-		researchable.sort(String::compareTo);
-		int shown = 0;
-		for (String goal : researchable) {
-			if (shown >= 4) {
-				break;
-			}
-			if (menu.queuedResearch.contains(goal)) {
-				continue;
-			}
-			ResearchGoal g = ResearchRegistry.getResearch(goal);
-			Component label = Component.translatable(g != null ? g.getUnlocalizedName() : goal);
-			Button button = Button.builder(Component.literal("+ ").append(label), b -> {
-				menu.queueResearch(goal);
-				rebuildButtons();
-			}).bounds(leftPos + 98, buttonY, 70, 12).build();
-			queueButtons.add(button);
-			addRenderableWidget(button);
-			buttonY += 13;
-			shown++;
-		}
-
-		buttonY = topPos + 95;
-		for (String queued : menu.queuedResearch) {
-			ResearchGoal g = ResearchRegistry.getResearch(queued);
-			Component label = Component.translatable(g != null ? g.getUnlocalizedName() : queued);
-			Button button = Button.builder(Component.literal("- ").append(label), b -> {
-				menu.dequeueResearch(queued);
-				rebuildButtons();
-			}).bounds(leftPos + 8, buttonY, 85, 12).build();
-			queueButtons.add(button);
-			addRenderableWidget(button);
-			buttonY += 13;
-			if (buttonY > topPos + 140) {
-				break;
+		name = "guistrings.research.no_research";
+		String researchName = getContainer().currentGoal;
+		if (researchName != null && !researchName.isEmpty()) {
+			ResearchGoal g = ResearchRegistry.getResearch(researchName);
+			if (g != null) {
+				name = g.getUnlocalizedName();
 			}
 		}
+		researchGoalLabel = new Label(80, 8 + 18 * 2, name);
+		addGuiElement(researchGoalLabel);
+		addGuiElement(new Label(8, 8 + 18 * 2, "guistrings.research.current_goal"));
+
+		bar = new ProgressBar(70, 8 + 18 * 2 + 12, 178 - 70 - 8, 12);
+		addGuiElement(bar);
+
+		Button button = new Button(178 - 8 - 110, 8 + 12 + 4, 110, 12, "guistrings.research.research_queue") {
+			@Override
+			protected void onPressed() {
+				Minecraft.getInstance().setScreen(new GuiResearchStationSelection(GuiResearchStation.this));
+			}
+		};
+		addGuiElement(button);
+
+		info = new Button(30, 8 + 12 + 4, 24, 12, "guistrings.research.info") {
+			@Override
+			protected void onPressed() {
+				Inventory inv = getContainer().player.getInventory();
+				Minecraft.getInstance().setScreen(new GuiResearchBook(
+						new ContainerResearchBook(0, inv), inv, Component.empty()));
+			}
+		};
+		addGuiElement(info);
+		if (getContainer().researcherName == null) {
+			info.setEnabled(false);
+		}
+
+		int x;
+		int y;
+		for (int i = 0; i < layoutSlots.length; i++) {
+			x = (i % 3) * 18 + 98;
+			y = (i / 3) * 18 + 98;
+			layoutSlots[i] = new ItemSlot(x, y, ItemStack.EMPTY, this);
+			addGuiElement(layoutSlots[i]);
+		}
+		addGuiElement(new Label(8, 8 + 18 * 2 + 12 + 1, "guistrings.research.progress"));
+		addGuiElement(new Label(8 + 18, 8 + 3 * 18 + 10 + 4 + 10, "guistrings.research.input"));
+		addGuiElement(new Label(8 + 5 * 18, 8 + 3 * 18 + 10 + 4 + 10, "guistrings.research.needed"));
+
+		useAdjacentInventory = new Checkbox(8, 8 + 3 * 18 + 6, 16, 16, "guistrings.research.adj_inv") {
+			@Override
+			public void onToggled() {
+				getContainer().toggleUseAdjacentInventory();
+				setChecked(getContainer().useAdjacentInventory);
+			}
+		};
+		Tooltip tip = new Tooltip(50, 20);
+		tip.addTooltipElement(new Label(0, 0, "guistrings.research.use_adjacent_inventory"));
+		useAdjacentInventory.setTooltip(tip);
+		addGuiElement(useAdjacentInventory);
+
+		invDir = new Button(80, 8 + 3 * 18 + 6, 40, 16, Direction.getDirectionFor(getContainer().tileEntity.inventoryDirection).getTranslationKey()) {
+			@Override
+			protected void onPressed() {
+				getContainer().onDirPressed();
+				refreshGui();
+			}
+		};
+		tip = new Tooltip(50, 20);
+		tip.addTooltipElement(new Label(0, 0, "guistrings.research.invDir"));
+		invDir.setTooltip(tip);
+		addGuiElement(invDir);
+
+		invSide = new Button(120, 8 + 3 * 18 + 6, 40, 16, Direction.getDirectionFor(getContainer().tileEntity.inventorySide).getTranslationKey()) {
+			@Override
+			protected void onPressed() {
+				getContainer().onSidePressed();
+				refreshGui();
+			}
+		};
+		tip = new Tooltip(50, 20);
+		tip.addTooltipElement(new Label(0, 0, "guistrings.research.invSide"));
+		invSide.setTooltip(tip);
+		addGuiElement(invSide);
 	}
 
 	@Override
-	public void containerTick() {
-		super.containerTick();
-	}
+	public void setupElements() {
+		String name = getContainer().researcherName == null ? "guistrings.research.no_researcher" : getContainer().researcherName;
+		researcherLabel.setText(name);
 
-	@Override
-	protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-		int x = leftPos;
-		int y = topPos;
-		graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, 6 * 18 + 17);
-		graphics.blit(TEXTURE, x, y + 6 * 18 + 17, 0, 126, imageWidth, 96);
-	}
+		if (getContainer().researcherName == null) {
+			cleanLayout();
+			info.setEnabled(false);
+		} else {
+			info.setEnabled(true);
+		}
 
-	@Override
-	protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-		String researcher = menu.researcherName == null
-				? Component.translatable("guistrings.research.no_researcher").getString()
-				: menu.researcherName;
-		graphics.drawString(font, researcher, 8, 6, 0x404040, false);
-
-		String goalLabel = Component.translatable("guistrings.research.no_research").getString();
-		int total = 1;
-		if (menu.currentGoal != null && !menu.currentGoal.isEmpty()) {
-			ResearchGoal goal = ResearchRegistry.getResearch(menu.currentGoal);
-			goalLabel = Component.translatable(goal != null ? goal.getUnlocalizedName() : menu.currentGoal).getString();
-			if (goal != null) {
-				total = Math.max(1, goal.getTotalResearchTime());
+		name = "guistrings.research.no_research";
+		String researchName = getContainer().currentGoal;
+		float progress = 0.f;
+		if (researchName != null && !researchName.isEmpty()) {
+			ResearchGoal g = ResearchRegistry.getResearch(researchName);
+			if (g != null) {
+				name = g.getUnlocalizedName();
+				float total = g.getTotalResearchTime();
+				float time = getContainer().progress;
+				if (total == 0) {
+					total = time;
+				}
+				progress = total == 0 ? 0 : time / total;
+			}
+			cleanLayout();
+		} else {
+			List<String> queue = getContainer().queuedResearch;
+			if (!queue.isEmpty()) {
+				String g1 = queue.get(0);
+				ResearchGoal g = ResearchRegistry.getResearch(g1);
+				if (g != null) {
+					name = g.getUnlocalizedName();
+					List<ItemStack> resources = g.getResourcesForDisplay();
+					for (int i = 0; i < layoutSlots.length; i++) {
+						if (i >= resources.size()) {
+							layoutSlots[i].setItem(ItemStack.EMPTY);
+						} else {
+							ItemStack resource = resources.get(i);
+							if (!ItemStack.isSameItemSameComponents(resource, layoutSlots[i].getStack())) {
+								layoutSlots[i].setItem(resource.copy());
+							}
+						}
+					}
+				}
+			} else {
+				cleanLayout();
 			}
 		}
-		graphics.drawString(font, Component.translatable("guistrings.research.current_goal").getString() + ":", 8, 36, 0x404040, false);
-		graphics.drawString(font, goalLabel, 8, 46, 0x404040, false);
+		bar.setProgress(progress);
+		researchGoalLabel.setText(name);
 
-		float pct = Math.min(1.0F, (float) menu.progress / (float) total);
-		int barWidth = 160;
-		int barX = 8;
-		int barY = 58;
-		graphics.fill(barX, barY, barX + barWidth, barY + 10, 0xFF303030);
-		graphics.fill(barX, barY, barX + (int) (barWidth * pct), barY + 10, 0xFF3A8F3A);
-		graphics.drawString(font, menu.progress + " / " + total, barX + 2, barY + 1, 0xFFFFFF, false);
-
-		graphics.drawString(font, Component.translatable("guistrings.research.research_queue"), 8, 84, 0x404040, false);
+		useAdjacentInventory.setChecked(getContainer().useAdjacentInventory);
+		invDir.setText(Direction.getDirectionFor(getContainer().tileEntity.inventoryDirection).getTranslationKey());
+		invSide.setText(Direction.getDirectionFor(getContainer().tileEntity.inventorySide).getTranslationKey());
 	}
 
-	@Override
-	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-		renderBackground(graphics, mouseX, mouseY, partialTick);
-		super.render(graphics, mouseX, mouseY, partialTick);
-		renderTooltip(graphics, mouseX, mouseY);
-	}
-
-	@Override
-	public void handlePacketData(CompoundTag data) {
-		rebuildButtons();
-	}
-
-	@Override
-	public void refreshGui() {
-		rebuildButtons();
+	private void cleanLayout() {
+		for (ItemSlot layoutSlot : layoutSlots) {
+			layoutSlot.setItem(ItemStack.EMPTY);
+		}
 	}
 }
