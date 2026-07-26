@@ -3,6 +3,7 @@ package com.chrisfull03.ancientwarfare3.core.init;
 import com.chrisfull03.ancientwarfare3.core.AncientWarfareCore;
 import com.chrisfull03.ancientwarfare3.core.container.ContainerBackpack;
 import com.chrisfull03.ancientwarfare3.core.container.ContainerEngineeringStation;
+import com.chrisfull03.ancientwarfare3.core.container.ContainerManual;
 import com.chrisfull03.ancientwarfare3.core.container.ContainerResearchBook;
 import com.chrisfull03.ancientwarfare3.core.container.ContainerResearchStation;
 import net.minecraft.core.registries.Registries;
@@ -27,6 +28,10 @@ public final class AWCoreMenus {
 
 	public static final DeferredHolder<MenuType<?>, MenuType<ContainerBackpack>> BACKPACK =
 			MENUS.register("backpack", () -> IMenuTypeExtension.create(ContainerBackpack::new));
+
+	public static final DeferredHolder<MenuType<?>, MenuType<ContainerManual>> MANUAL =
+			MENUS.register("manual", () -> IMenuTypeExtension.create(
+					(windowId, inv, buf) -> new ContainerManual(windowId, inv)));
 
 	private AWCoreMenus() {}
 }

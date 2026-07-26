@@ -10,6 +10,7 @@ import com.chrisfull03.ancientwarfare3.core.init.AWCoreBlocks;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreCreativeTabs;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreDataComponents;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreItems;
+import com.chrisfull03.ancientwarfare3.core.init.AWCoreLoot;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreMenus;
 import com.chrisfull03.ancientwarfare3.core.inventory.ItemHandlerBackpack;
 import com.chrisfull03.ancientwarfare3.core.network.AWNetwork;
@@ -52,6 +53,7 @@ public class AncientWarfareCore {
 		modEventBus.addListener(this::registerCapabilities);
 		modEventBus.addListener(AWNetwork::register);
 		NeoForge.EVENT_BUS.register(ResearchTracker.INSTANCE);
+		NeoForge.EVENT_BUS.register(AWCoreLoot.class);
 		NeoForge.EVENT_BUS.addListener(this::registerCommands);
 
 		RegistryLoader.registerParser(new ResearchRegistry.ResearchParser());

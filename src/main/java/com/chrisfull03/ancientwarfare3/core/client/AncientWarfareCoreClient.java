@@ -4,8 +4,11 @@ import com.chrisfull03.ancientwarfare3.core.AncientWarfareCore;
 import com.chrisfull03.ancientwarfare3.core.gui.GuiBackpack;
 import com.chrisfull03.ancientwarfare3.core.gui.GuiResearchBook;
 import com.chrisfull03.ancientwarfare3.core.gui.crafting.GuiEngineeringStation;
+import com.chrisfull03.ancientwarfare3.core.gui.manual.GuiManual;
 import com.chrisfull03.ancientwarfare3.core.gui.research.GuiResearchStation;
 import com.chrisfull03.ancientwarfare3.core.init.AWCoreMenus;
+import com.chrisfull03.ancientwarfare3.core.manual.ManualContentRegistry;
+import com.chrisfull03.ancientwarfare3.core.registry.RegistryLoader;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -15,6 +18,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 @Mod(value = AncientWarfareCore.MOD_ID, dist = Dist.CLIENT)
 public class AncientWarfareCoreClient {
 	public AncientWarfareCoreClient(IEventBus modEventBus, ModContainer container) {
+		RegistryLoader.registerParser(new ManualContentRegistry.ManualContentParser());
 		modEventBus.addListener(this::registerScreens);
 	}
 
@@ -23,5 +27,6 @@ public class AncientWarfareCoreClient {
 		event.register(AWCoreMenus.ENGINEERING_STATION.get(), GuiEngineeringStation::new);
 		event.register(AWCoreMenus.RESEARCH_BOOK.get(), GuiResearchBook::new);
 		event.register(AWCoreMenus.BACKPACK.get(), GuiBackpack::new);
+		event.register(AWCoreMenus.MANUAL.get(), GuiManual::new);
 	}
 }

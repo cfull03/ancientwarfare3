@@ -3,6 +3,7 @@ package com.chrisfull03.ancientwarfare3.core.init;
 import com.chrisfull03.ancientwarfare3.core.AncientWarfareCore;
 import com.chrisfull03.ancientwarfare3.core.item.ItemBackpack;
 import com.chrisfull03.ancientwarfare3.core.item.ItemHammer;
+import com.chrisfull03.ancientwarfare3.core.item.ItemManual;
 import com.chrisfull03.ancientwarfare3.core.item.ItemQuill;
 import com.chrisfull03.ancientwarfare3.core.item.ItemResearchBook;
 import com.chrisfull03.ancientwarfare3.core.item.ItemResearchNotes;
@@ -31,7 +32,7 @@ public final class AWCoreItems {
 	public static final DeferredItem<ItemQuill> GOLD_QUILL = ITEMS.register("gold_quill", () -> new ItemQuill(Tiers.GOLD));
 	public static final DeferredItem<ItemQuill> DIAMOND_QUILL = ITEMS.register("diamond_quill", () -> new ItemQuill(Tiers.DIAMOND));
 
-	public static final DeferredItem<Item> MANUAL = ITEMS.registerSimpleItem("manual");
+	public static final DeferredItem<ItemManual> MANUAL = ITEMS.register("manual", ItemManual::new);
 	public static final DeferredItem<ItemResearchBook> RESEARCH_BOOK = ITEMS.register("research_book", ItemResearchBook::new);
 	public static final DeferredItem<ItemResearchNotes> RESEARCH_NOTE = ITEMS.register("research_note", ItemResearchNotes::new);
 	public static final DeferredItem<ItemBackpack> BACKPACK = ITEMS.register("backpack", ItemBackpack::new);
