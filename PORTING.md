@@ -22,9 +22,25 @@ The pasted AW2 code targets **Forge 1.12.2**. It cannot compile on **NeoForge 1.
 4. **Structure** — templates, gates, world gen
 5. **Vehicle** — entities, missiles, input, rendering
 
-## Core status (current)
+## Core status
 
-**Core major stages: done.** Next module = **Automation**.
+**Core major stages: done** (including polish: input/scroll packets, manual reload, GUI text inputs, loot/`/awutils`).
+
+## Automation status (current)
+
+**Stage A1 — foundation: started.** Module loads alongside Core with empty DeferredRegisters
+and config stub. Next = **torque** (conduits, shafts, distributors, generators, flywheels).
+
+**Done (A1):** `@Mod("ancientwarfareautomation")` entry depending on Core (`neoforge.mods.toml`
++ `build.gradle` multi-mod binding already present), DeferredRegisters for Blocks / Items /
+BlockEntities / Menus / CreativeModeTab, `AWAutomationConfig` (NeoForge port skeleton of
+`AWAutomationStatics`). No blocks/tiles registered yet — prefer compile-clean skeleton over
+half-ported machines. Assets remain under `assets/ancientwarfare/.../automation/` (AW2 layout).
+
+**Still to port:** torque network + tiles, worksites, warehouse, mailbox, chunk loaders,
+farm registries, menus/GUIs, renderers.
+
+## Core (completed reference)
 
 **Done:** config, owner/teams, items (+ component split), engineering/research stations + BEs,
 research JSON loader + saved data + login sync (`PacketResearchInit`) plus incremental
