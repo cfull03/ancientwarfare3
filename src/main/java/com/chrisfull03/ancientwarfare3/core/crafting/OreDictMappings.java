@@ -46,6 +46,9 @@ public final class OreDictMappings {
 			case "gearWood" -> TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("ancientwarfare", "gears/wooden"));
 			case "gearIron" -> TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("ancientwarfare", "gears/iron"));
 			case "gearSteel" -> TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("ancientwarfare", "gears/steel"));
+			case "bearingWood" -> TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("ancientwarfare", "bearings/wooden"));
+			case "bearingIron" -> TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("ancientwarfare", "bearings/iron"));
+			case "bearingSteel" -> TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("ancientwarfare", "bearings/steel"));
 			case "shaftWood" -> TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("ancientwarfare", "shafts/wooden"));
 			case "shaftIron" -> TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("ancientwarfare", "shafts/iron"));
 			case "shaftSteel" -> TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("ancientwarfare", "shafts/steel"));
